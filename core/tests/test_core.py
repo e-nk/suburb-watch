@@ -1,12 +1,13 @@
 import json
 from pathlib import Path
+from datetime import date
 
 import httpx
 import pytest
 from suburbwatch_core import analysis, commentary, factcheck
 from suburbwatch_core.client import MicroburbsClient, MicroburbsError
 from suburbwatch_core.config import Settings
-from suburbwatch_core.parsing import ForecastBand, parse_forecast
+from suburbwatch_core.parsing import ForecastBand, parse_cash_rate, parse_forecast, parse_median_prices
 from suburbwatch_core.snapshot import collect
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -39,10 +40,22 @@ def test_affordability_and_sensitivity_direction():
 
 
 # ---------- parsing ----------
-def test_parse_forecast_fixture():
-    f = parse_forecast(load("forecast_sale.synthetic.json")["data"])
-    assert f.house == ForecastBand(low=1.5, mid=4.2, high=6.8)
-    assert f.unit is not None and f.unit.mid == 3.1
+def test_parse_forecast_converts_fractions_to_percent():
+    f = parse_forecast(load("forecast_sale.bondi.json")["data"])
+    assert (f.house.low, f.house.mid, f.house.high) == (-0.816, 6.83, 8.84)
+    assert f.house.confidence_level == "High"
+    assert f.unit.mid == 7.25
+    assert f.as_of == date(2026, 5, 31)
+
+
+def test_parse_median_prices():
+    m = parse_median_prices(load("median_sale_price.bondi.json")["data"])
+    assert m.house == 4_080_000 and m.unit == 1_480_000
+
+
+def test_parse_cash_rate_is_already_percent():
+    r = parse_cash_rate(load("cash_rate.json")["data"])
+    assert r.target_pct == 4.35 and r.last_action == "HIKE"
 
 
 def test_band_rejects_disorder():
@@ -169,12 +182,12 @@ def test_collect_survives_partial_failure():
         if p.endswith("/hero/summary"):
             return httpx.Response(200, json=load("hero_summary.json"))
         if p.endswith("/forecast/sale"):
-            return httpx.Response(200, json=load("forecast_sale.synthetic.json"))
+            return httpx.Response(200, json=load("forecast_sale.bondi.json"))
         return httpx.Response(403, json={"message": "nope"})
 
     snap = collect(_client(handler), "Belmont North", cash_rate_pct=3.6)
     assert snap.summary["postcode"] == "2280"
-    assert snap.forecast.house.mid == 4.2
+    assert snap.forecast.house.mid == 6.83
     assert "median_sale_price" in snap.errors
     assert snap.affordability_ratio is None  # no price -> no ratio, and no crash
     assert snap.facts()["population"] == 6280

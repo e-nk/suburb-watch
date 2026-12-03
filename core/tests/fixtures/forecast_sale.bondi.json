@@ -1,0 +1,1 @@
+{"data":{"area_name":"Bondi","area_level":"suburb","metric":"sale_price_growth_forecast","as_of":"2026-05-31","modelled":true,"house":{"low":-0.00816,"most_likely":0.0683,"high":0.0884,"confidence":3.0,"confidence_level":"High"},"unit":{"low":0.019,"most_likely":0.0725,"high":0.118,"confidence":2.0,"confidence_level":"Medium"}}}

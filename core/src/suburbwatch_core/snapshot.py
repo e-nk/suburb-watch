@@ -9,10 +9,14 @@ from pydantic import BaseModel
 
 from . import analysis
 from .client import MicroburbsClient, MicroburbsError
-from .parsing import SuburbForecast, first_number, parse_forecast
+from .parsing import (
+    SuburbForecast,
+    first_number,
+    parse_cash_rate,
+    parse_forecast,
+    parse_median_prices,
+)
 
-PRICE_KEYS = ("smart_median", "median_sale_price", "median_price", "median", "value")
-RATE_KEYS = ("cash_rate", "rate", "value")
 INCOME_KEYS = ("median_household_income_weekly", "household_income_weekly", "household_income")
 
 
@@ -84,7 +88,7 @@ def collect(
             snap.errors["forecast_parse"] = str(exc)
 
     median_data = attempt("median_sale_price", lambda: client.suburb_median_sale_price(suburb))
-    snap.median_price_house = first_number(median_data, PRICE_KEYS)
+    snap.median_price_house = parse_median_prices(median_data).house
     snap.household_income_weekly = first_number(snap.summary, INCOME_KEYS)
     snap.cash_rate_pct = cash_rate_pct
 
@@ -105,4 +109,7 @@ def fetch_cash_rate(client: MicroburbsClient) -> float | None:
         resp = client.cash_rate()
     except MicroburbsError:
         return None
-    return first_number(resp.data, RATE_KEYS) if resp.available else None
+    if not resp.available:
+        return None
+    rate = parse_cash_rate(resp.data)
+    return rate.target_pct if rate else None

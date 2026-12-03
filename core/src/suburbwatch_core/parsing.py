@@ -1,28 +1,33 @@
-"""Tolerant parsers from raw API payloads into typed values.
+"""Parsers from raw Microburbs payloads into typed values, in the units we use everywhere.
 
-The docs describe the sale forecast as house and unit growth forecasts, each with low,
-most-likely and high values, but don't print exact field names. These parsers search for
-those concepts rather than hard-coding one shape. After running the probe, tighten them
-to the real field names and update the fixtures in core/tests/fixtures.
+Verified against live sandbox responses (Dec 2026). Units are the trap:
+- /forecast/sale returns growth as FRACTIONS (0.0683 = 6.83%). Converted to percent here.
+- /economics/cash-rate returns cash_rate_target in PERCENT (4.35). Kept as is.
+- /market/median-sale-price returns dollars under "house" and "unit".
+Every value leaves this module in percent or dollars. Nothing downstream converts units.
 """
 
 from __future__ import annotations
 
+from datetime import date
 from typing import Any
 
 from pydantic import BaseModel, model_validator
 
-LOW_KEYS = ("low", "lower", "p10", "pessimistic")
-MID_KEYS = ("most_likely", "likely", "mid", "median", "expected", "p50", "value")
-HIGH_KEYS = ("high", "upper", "p90", "optimistic")
+
+def fraction_to_pct(x: float) -> float:
+    """0.0683 -> 6.83. Rounded to 4 dp to remove float noise (6.830000000000001)."""
+    return round(x * 100, 4)
 
 
+# ---------- forecast ----------
 class ForecastBand(BaseModel):
     """An annualised growth forecast with its uncertainty band, in percent."""
 
     low: float
     mid: float
     high: float
+    confidence_level: str | None = None
 
     @model_validator(mode="after")
     def ordered(self) -> ForecastBand:
@@ -38,54 +43,80 @@ class ForecastBand(BaseModel):
 class SuburbForecast(BaseModel):
     house: ForecastBand | None = None
     unit: ForecastBand | None = None
-
-
-def _pick(d: dict[str, Any], keys: tuple[str, ...]) -> float | None:
-    lowered = {k.lower(): v for k, v in d.items()}
-    for key in keys:
-        for k, v in lowered.items():
-            if (k == key or k.endswith("_" + key)) and isinstance(v, int | float):
-                return float(v)
-    return None
+    as_of: date | None = None
 
 
 def _band(node: Any) -> ForecastBand | None:
     if not isinstance(node, dict):
         return None
-    low, mid, high = _pick(node, LOW_KEYS), _pick(node, MID_KEYS), _pick(node, HIGH_KEYS)
-    if None in (low, mid, high):
+    try:
+        low, mid, high = node["low"], node["most_likely"], node["high"]
+    except KeyError:
         return None
-    return ForecastBand(low=low, mid=mid, high=high)
-
-
-def _find(node: Any, name: str) -> Any:
-    """Depth-first search for the first dict value whose key contains `name`."""
-    if isinstance(node, dict):
-        for k, v in node.items():
-            if name in k.lower() and isinstance(v, dict):
-                return v
-        for v in node.values():
-            found = _find(v, name)
-            if found is not None:
-                return found
-    elif isinstance(node, list):
-        for item in node:
-            found = _find(item, name)
-            if found is not None:
-                return found
-    return None
+    return ForecastBand(
+        low=fraction_to_pct(low),
+        mid=fraction_to_pct(mid),
+        high=fraction_to_pct(high),
+        confidence_level=node.get("confidence_level"),
+    )
 
 
 def parse_forecast(data: Any) -> SuburbForecast:
-    return SuburbForecast(house=_band(_find(data, "house")), unit=_band(_find(data, "unit")))
+    if not isinstance(data, dict):
+        return SuburbForecast()
+    return SuburbForecast(
+        house=_band(data.get("house")),
+        unit=_band(data.get("unit")),
+        as_of=data.get("as_of"),
+    )
 
 
+# ---------- median prices ----------
+class MedianPrices(BaseModel):
+    """Median sale prices in dollars."""
+
+    house: float | None = None
+    unit: float | None = None
+    as_of: date | None = None
+
+
+def parse_median_prices(data: Any) -> MedianPrices:
+    if not isinstance(data, dict):
+        return MedianPrices()
+    return MedianPrices(house=data.get("house"), unit=data.get("unit"), as_of=data.get("as_of"))
+
+
+# ---------- cash rate ----------
+class CashRate(BaseModel):
+    """RBA cash rate target, already in percent."""
+
+    target_pct: float
+    effective_date: date | None = None
+    last_action: str | None = None
+    last_change_bps: int | None = None
+
+
+def parse_cash_rate(data: Any) -> CashRate | None:
+    if not isinstance(data, dict) or "cash_rate_target" not in data:
+        return None
+    return CashRate(
+        target_pct=data["cash_rate_target"],
+        effective_date=data.get("effective_date"),
+        last_action=data.get("last_action"),
+        last_change_bps=data.get("last_change_bps"),
+    )
+
+
+# ---------- temporary ----------
 def first_number(data: Any, keys: tuple[str, ...]) -> float | None:
-    """Find the first numeric value under any of `keys`, anywhere in the payload."""
+    """TEMPORARY: only used for household income until the demographics endpoint is wired.
+
+    Exact key match, searched depth first.
+    """
     if isinstance(data, dict):
-        hit = _pick(data, keys)
-        if hit is not None:
-            return hit
+        for k in keys:
+            if isinstance(data.get(k), int | float):
+                return float(data[k])
         for v in data.values():
             hit = first_number(v, keys)
             if hit is not None:
