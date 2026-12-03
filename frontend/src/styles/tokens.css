@@ -1,0 +1,44 @@
+/*
+ * Design tokens. PLACEHOLDER VALUES.
+ *
+ * Source of truth will be the Figma variables collection. Once the Figma file exists,
+ * export its variables and replace the values below, keeping the names. Components
+ * only ever use these names (through the Tailwind theme in globals.css), never raw hex.
+ */
+
+:root {
+  /* colour: surfaces and text */
+  --sw-surface: #ffffff;
+  --sw-surface-raised: #f6f6f4;
+  --sw-text: #141414;
+  --sw-text-muted: #5c5c58;
+  --sw-border: #e4e4df;
+
+  /* colour: brand and data */
+  --sw-accent: #1f4d3a;
+  --sw-band-fill: #1f4d3a1f; /* forecast range */
+  --sw-band-line: #1f4d3a; /* most-likely line */
+  --sw-positive: #2f6b3c;
+  --sw-negative: #9b2c2c;
+
+  /* type */
+  --sw-font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --sw-font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  /* shape and space */
+  --sw-radius: 10px;
+  --sw-space-unit: 4px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --sw-surface: #0e0f0e;
+    --sw-surface-raised: #171917;
+    --sw-text: #ededea;
+    --sw-text-muted: #9a9a94;
+    --sw-border: #2a2c2a;
+    --sw-accent: #7fc79a;
+    --sw-band-fill: #7fc79a24;
+    --sw-band-line: #7fc79a;
+  }
+}
