@@ -27,3 +27,9 @@ OPENAPI_CANDIDATES = (
     "/v1/openapi.json",
     "/docs/openapi.json",
 )
+
+# --- Time series (VERIFIED against the sandbox, Dec 2026) ---
+SUBURB_PRICE_SERIES = "/v1/suburbs/{suburb}/market/median-sale-price-series"
+SUBURB_RENT_SERIES = "/v1/suburbs/{suburb}/market/median-rent-series"
+CASH_RATE_SERIES = "/v1/economics/cash-rate/series"
+CPI_QUARTERLY = "/v1/economics/cpi"

@@ -115,3 +115,50 @@ class Subscriber(models.Model):
 
     def __str__(self) -> str:
         return self.email
+
+
+class SuburbSeries(models.Model):
+    """Raw history payload for one suburb and metric, stored as returned.
+
+    We keep the API's own shape and re-run the strict parsers on read, so there is one
+    parsing path for everything (core.series), not a second one hidden in the database.
+    """
+
+    class Metric(models.TextChoices):
+        PRICE = "price", "Median sale price"
+        RENT = "rent", "Median weekly rent"
+
+    suburb = models.ForeignKey(Suburb, on_delete=models.CASCADE, related_name="series")
+    metric = models.CharField(max_length=8, choices=Metric)
+    data = models.JSONField()
+    last_date = models.DateField(null=True, blank=True)
+    run = models.ForeignKey(PipelineRun, on_delete=models.SET_NULL, null=True, blank=True)
+    fetched_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["suburb", "metric"], name="one_series_per_metric")
+        ]
+        verbose_name_plural = "suburb series"
+
+    def __str__(self) -> str:
+        return f"{self.suburb.name} {self.metric} to {self.last_date}"
+
+
+class EconomicSeries(models.Model):
+    """National series shared by every suburb: RBA cash rate decisions and quarterly CPI."""
+
+    class Key(models.TextChoices):
+        CASH_RATE = "cash_rate", "RBA cash rate decisions"
+        CPI = "cpi", "CPI, all groups, quarterly"
+
+    key = models.CharField(max_length=12, choices=Key, unique=True)
+    data = models.JSONField()
+    last_date = models.DateField(null=True, blank=True)
+    fetched_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name_plural = "economic series"
+
+    def __str__(self) -> str:
+        return f"{self.key} to {self.last_date}"

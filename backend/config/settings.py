@@ -4,8 +4,12 @@ import os
 from pathlib import Path
 
 import dj_database_url
+from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+# Load the repo's .env for local development. Real environment variables win (override=False),
+# so CI and production are unaffected.
+load_dotenv(BASE_DIR.parent / ".env", override=False)
 
 
 def env_bool(name: str, default: bool = False) -> bool:

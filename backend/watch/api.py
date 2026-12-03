@@ -9,12 +9,14 @@ from ninja.errors import HttpError
 from pydantic import EmailStr, Field
 
 from .models import Commentary, PipelineRun, Snapshot, Subscriber, Suburb
+from .timeline_api import router as timeline_router
 
 api = NinjaAPI(
     title="Suburb Watch API",
     version="0.1.0",
     description="Weekly suburb forecasts, affordability and reviewed commentary.",
 )
+api.add_router("", timeline_router)
 
 
 # ---------- schemas ----------
