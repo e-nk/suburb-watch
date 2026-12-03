@@ -1,0 +1,21 @@
+[project]
+name = "suburbwatch-core"
+version = "0.1.0"
+description = "Pure-Python data layer for Suburb Watch: Microburbs client, analysis, LLM commentary and fact-checking. No Django imports."
+requires-python = ">=3.12"
+dependencies = [
+    "httpx>=0.27",
+    "pandas>=2.2",
+    "pydantic>=2.9",
+    "anthropic>=0.40",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/suburbwatch_core"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

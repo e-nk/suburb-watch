@@ -1,0 +1,35 @@
+[project]
+name = "suburb-watch"
+version = "0.1.0"
+description = "Suburb Watch workspace root (core analysis package + Django backend)"
+requires-python = ">=3.12"
+dependencies = []
+
+[tool.uv.workspace]
+members = ["core", "backend"]
+
+[tool.uv.sources]
+suburbwatch-core = { workspace = true }
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pytest-django>=4.9",
+    "respx>=0.22",
+    "ruff>=0.8",
+    "jupyter>=1.1",
+    "nbformat>=5.10",
+    "matplotlib>=3.9",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.per-file-ignores]
+"backend/config/settings.py" = ["E501"]
+"**/migrations/*" = ["E501"]
+"**/tests/*" = ["E501"]

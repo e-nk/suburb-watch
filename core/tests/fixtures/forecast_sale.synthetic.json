@@ -1,0 +1,7 @@
+{
+  "_note": "SYNTHETIC. Shape and numbers are placeholders until `make probe` captures a real response. Replace this file with the real one and update parsing.py if field names differ.",
+  "data": {
+    "house": { "low": 1.5, "most_likely": 4.2, "high": 6.8 },
+    "unit": { "low": 0.4, "most_likely": 3.1, "high": 5.5 }
+  }
+}
