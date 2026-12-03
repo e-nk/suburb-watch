@@ -43,3 +43,7 @@ notebook:         ## open Jupyter on the analysis notebook
 
 check: lint test gen-api  ## everything CI runs
 	git diff --exit-code backend/openapi.json frontend/src/lib/api/schema.d.ts
+
+fix:
+	uv run ruff check . --fix
+	uv run ruff format .

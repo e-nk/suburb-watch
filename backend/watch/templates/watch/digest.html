@@ -14,6 +14,28 @@
 
   <tr><td style="padding:0 4px 20px;font-size:15px;font-weight:600;">Suburb Watch</td></tr>
 
+  {% if welcome %}
+  <!-- First email, sent the moment they subscribe: confirm what they signed up for. -->
+  <tr><td style="background:#e5e6ff;border-radius:14px;padding:24px 28px;">
+    <div style="font-size:20px;font-weight:600;letter-spacing:-0.2px;">
+      {% if welcome.first %}You're subscribed.{% else %}{{ welcome.added|join:" and " }} added.{% endif %}
+    </div>
+    <div style="font-size:15px;line-height:23px;margin-top:8px;">
+      You asked Suburb Watch to email {{ email }} about {% for s in items %}{% if not forloop.first %}{% if forloop.last %} and {% else %}, {% endif %}{% endif %}{{ s.name }}{% endfor %}.
+      Here is this week's email now, so you know what to expect. From here it arrives every Monday morning with:
+    </div>
+    <ul style="font-size:15px;line-height:23px;margin:10px 0 0;padding-left:20px;">
+      <li>the median house price, and how it moved over the month and the year</li>
+      <li>the 12-month forecast, and how it changed since last week</li>
+      <li>any change to the RBA cash rate</li>
+    </ul>
+    <div style="font-size:13px;line-height:19px;color:#6e6e73;margin-top:12px;">
+      Didn't sign up, or changed your mind? Unsubscribe in one click at the bottom of this email.
+    </div>
+  </td></tr>
+  <tr><td style="height:16px;"></td></tr>
+  {% endif %}
+
   <tr><td style="background:#ffffff;border:1px solid #e3e3e8;border-radius:14px;padding:28px;">
     <div style="font-size:13px;color:#6e6e73;">Week of {{ week_of|date:"j F Y" }}</div>
     <div style="font-size:24px;font-weight:600;letter-spacing:-0.3px;margin-top:6px;">

@@ -9,6 +9,7 @@ from ninja import NinjaAPI, Schema, Status
 from ninja.errors import HttpError
 from pydantic import EmailStr, Field
 
+from .digest import send_welcome
 from .digest_api import router as digest_router
 from .models import Commentary, PipelineRun, Snapshot, Subscriber, Suburb, SuburbSeries
 from .timeline_api import router as timeline_router
@@ -73,6 +74,10 @@ class SubscribeOut(Schema):
     email: str
     suburbs: list[str]
     created: bool
+    # Suburbs this request added (empty if they were all watched already).
+    added: list[str] = []
+    # True when the first email went out just now.
+    email_sent: bool = False
 
 
 class RunOut(Schema):
@@ -124,17 +129,26 @@ def suburb_detail(request, name: str, weeks: int = 12):
 
 
 @api.post("/subscribe", response={201: SubscribeOut, 200: SubscribeOut}, tags=["subscribers"])
-@transaction.atomic
 def subscribe(request, payload: SubscribeIn):
     found = list(Suburb.objects.filter(name__in=payload.suburbs))
     missing = sorted(set(payload.suburbs) - {s.name for s in found})
     if missing:
         raise HttpError(422, f"Unknown suburbs: {', '.join(missing)}")
-    sub, created = Subscriber.objects.get_or_create(email=payload.email.lower())
-    # Add, never replace: watching a second suburb must not drop the first.
-    sub.suburbs.add(*found)
+    with transaction.atomic():
+        sub, created = Subscriber.objects.get_or_create(email=payload.email.lower())
+        already = set(sub.suburbs.values_list("name", flat=True))
+        # Add, never replace: watching a second suburb must not drop the first.
+        sub.suburbs.add(*found)
+    added = sorted(s.name for s in found if s.name not in already)
+    # Saved first, emailed second: the email goes out after the commit, so a slow or
+    # failing mail server can't roll the subscription back.
+    sent = send_welcome(sub, added, first=created) if added else False
     out = SubscribeOut(
-        email=sub.email, suburbs=sorted(sub.suburbs.values_list("name", flat=True)), created=created
+        email=sub.email,
+        suburbs=sorted(sub.suburbs.values_list("name", flat=True)),
+        created=created,
+        added=added,
+        email_sent=sent,
     )
     return Status(201 if created else 200, out)
 

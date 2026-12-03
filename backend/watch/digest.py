@@ -7,6 +7,7 @@ Unsubscribe links are signed tokens, so no extra database column is needed.
 
 from __future__ import annotations
 
+import logging
 from dataclasses import dataclass
 from datetime import date, timedelta
 from urllib.parse import quote
@@ -14,11 +15,14 @@ from urllib.parse import quote
 import pandas as pd
 from django.conf import settings
 from django.core import signing
+from django.core.mail import send_mail
 from django.template.loader import render_to_string
 
 from suburbwatch_core import series as core_series
 
 from .models import Commentary, EconomicSeries, Snapshot, Subscriber, Suburb, SuburbSeries
+
+log = logging.getLogger(__name__)
 
 UNSUBSCRIBE_SALT = "suburbwatch.unsubscribe"
 
@@ -114,7 +118,17 @@ def rate_news(today: date) -> tuple[float | None, str]:
     return now, f"The RBA {verb} the cash rate by {abs(bps)} basis points to {now:.2f}%."
 
 
-def build_digest(sub: Subscriber, today: date | None = None) -> dict | None:
+@dataclass
+class Welcome:
+    """Sent the moment someone subscribes, so they see the real email straight away."""
+
+    added: list[str]  # suburbs this subscribe call added
+    first: bool  # a brand-new subscriber, not someone adding a suburb
+
+
+def build_digest(
+    sub: Subscriber, today: date | None = None, welcome: Welcome | None = None
+) -> dict | None:
     """Everything the email template needs, or None if the subscriber watches nothing."""
     suburbs = list(sub.suburbs.order_by("name"))
     if not suburbs:
@@ -128,8 +142,17 @@ def build_digest(sub: Subscriber, today: date | None = None) -> dict | None:
         subject = f"{d.name} this week: {bit}"
     else:
         subject = "Your suburbs this week: " + ", ".join(i.name for i in items[:3])
+    if welcome is not None:
+        added = " and ".join(welcome.added)
+        subject = (
+            f"You're subscribed: {added} every Monday"
+            if welcome.first
+            else f"{added} added to your Monday email"
+        )
     return {
         "subject": subject,
+        "email": sub.email,
+        "welcome": welcome,
         "week_of": today,
         "rate_now": rate_now,
         "rate_line": rate_line,
@@ -146,3 +169,18 @@ def render_digest(ctx: dict) -> tuple[str, str, str]:
         render_to_string("watch/digest.txt", ctx),
         render_to_string("watch/digest.html", ctx),
     )
+
+
+def send_welcome(sub: Subscriber, added: list[str], first: bool) -> bool:
+    """Send the first digest now. Returns False instead of raising: a mail outage must not
+    undo a subscription the person has already made."""
+    ctx = build_digest(sub, welcome=Welcome(added=added, first=first))
+    if ctx is None:
+        return False
+    subject, text, html = render_digest(ctx)
+    try:
+        send_mail(subject, text, settings.DEFAULT_FROM_EMAIL, [sub.email], html_message=html)
+    except Exception:
+        log.exception("Welcome email to %s failed", sub.email)
+        return False
+    return True

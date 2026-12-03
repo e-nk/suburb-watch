@@ -111,3 +111,50 @@ def test_preview_only_in_debug(watcher, settings):
     settings.DEBUG = True
     r = DjangoClient().get("/api/digest/preview?email=enock@example.com")
     assert r.status_code == 200 and b"Open the Bondi timeline" in r.content
+
+
+def _subscribe(email, suburbs):
+    return DjangoClient().post(
+        "/api/subscribe", {"email": email, "suburbs": suburbs}, content_type="application/json"
+    )
+
+
+def test_new_subscriber_gets_first_email_now(watcher):
+    mail.outbox.clear()
+    r = _subscribe("new@example.com", ["Bondi"])
+    assert r.status_code == 201
+    body = r.json()
+    assert body["email_sent"] is True and body["added"] == ["Bondi"]
+    assert len(mail.outbox) == 1
+    m = mail.outbox[0]
+    assert m.to == ["new@example.com"]
+    assert m.subject == "You're subscribed: Bondi every Monday"
+    html = m.alternatives[0][0]
+    assert "You're subscribed." in html and "new@example.com" in html
+    assert "every Monday morning" in m.body and "/unsubscribe?token=" in html
+
+
+def test_repeat_subscribe_sends_nothing(watcher):
+    mail.outbox.clear()
+    r = _subscribe("enock@example.com", ["Bondi"])  # already watching Bondi
+    assert r.status_code == 200
+    assert r.json()["added"] == [] and r.json()["email_sent"] is False
+    assert mail.outbox == []
+
+
+def test_adding_a_suburb_sends_added_email(watcher):
+    mail.outbox.clear()
+    r = _subscribe("enock@example.com", ["St Kilda (Vic.)"])
+    assert r.json()["added"] == ["St Kilda (Vic.)"]
+    assert mail.outbox[0].subject == "St Kilda (Vic.) added to your Monday email"
+    assert "St Kilda (Vic.) added." in mail.outbox[0].body
+
+
+def test_mail_failure_keeps_the_subscription(watcher, monkeypatch):
+    def down(*a, **k):
+        raise ConnectionRefusedError("SMTP down")
+
+    monkeypatch.setattr("watch.digest.send_mail", down)
+    r = _subscribe("later@example.com", ["Bondi"])
+    assert r.status_code == 201 and r.json()["email_sent"] is False
+    assert Subscriber.objects.filter(email="later@example.com").exists()

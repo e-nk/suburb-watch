@@ -1,4 +1,12 @@
 {% load digest_format %}Suburb Watch
+{% if welcome %}
+{% if welcome.first %}You're subscribed.{% else %}{{ welcome.added|join:" and " }} added.{% endif %}
+You asked Suburb Watch to email {{ email }} about {% for s in items %}{% if not forloop.first %}{% if forloop.last %} and {% else %}, {% endif %}{% endif %}{{ s.name }}{% endfor %}.
+Here is this week's email now, so you know what to expect. From here it arrives
+every Monday morning with the median house price and how it moved, the 12-month
+forecast and how it changed since last week, and any change to the cash rate.
+Didn't sign up, or changed your mind? Unsubscribe with the link at the bottom.
+{% endif %}
 Week of {{ week_of|date:"j F Y" }}
 
 {% if rate_line %}{{ rate_line }}

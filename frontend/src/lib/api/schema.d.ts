@@ -187,6 +187,16 @@ export interface components {
             suburbs: string[];
             /** Created */
             created: boolean;
+            /**
+             * Added
+             * @default []
+             */
+            added: string[];
+            /**
+             * Email Sent
+             * @default false
+             */
+            email_sent: boolean;
         };
         /** SubscribeIn */
         SubscribeIn: {

@@ -477,6 +477,19 @@
           "created": {
             "title": "Created",
             "type": "boolean"
+          },
+          "added": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Added",
+            "type": "array"
+          },
+          "email_sent": {
+            "default": false,
+            "title": "Email Sent",
+            "type": "boolean"
           }
         },
         "required": [
