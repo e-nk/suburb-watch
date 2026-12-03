@@ -92,6 +92,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/unsubscribe": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Unsubscribe
+         * @description Delete the subscriber entirely. One click, no login, as Australia's Spam Act expects.
+         */
+        post: operations["watch_digest_api_unsubscribe"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -144,8 +164,6 @@ export interface components {
             cash_rate_pct: number | null;
             /** Affordability Ratio */
             affordability_ratio: number | null;
-            /** Required Income Annual */
-            required_income_annual: number | null;
             /** @description Only present once a human has approved it */
             commentary?: components["schemas"]["CommentaryOut"] | null;
         };
@@ -350,6 +368,16 @@ export interface components {
             /** Real Pct */
             real_pct: number;
         };
+        /** UnsubscribeOut */
+        UnsubscribeOut: {
+            /** Email */
+            email: string;
+        };
+        /** UnsubscribeIn */
+        UnsubscribeIn: {
+            /** Token */
+            token: string;
+        };
     };
     responses: never;
     parameters: never;
@@ -477,6 +505,30 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TimelineOut"];
+                };
+            };
+        };
+    };
+    watch_digest_api_unsubscribe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UnsubscribeIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnsubscribeOut"];
                 };
             };
         };

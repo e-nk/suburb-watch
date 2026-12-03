@@ -7,8 +7,8 @@ import dj_database_url
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-# Load the repo's .env for local development. Real environment variables win (override=False),
-# so CI and production are unaffected.
+
+# Read ../.env so runserver uses Postgres without exporting variables by hand.
 load_dotenv(BASE_DIR.parent / ".env", override=False)
 
 
@@ -21,6 +21,7 @@ def env_list(name: str, default: str = "") -> list[str]:
 
 
 DEBUG = env_bool("DJANGO_DEBUG", True)
+# `or`, not a .get default: .env has DJANGO_SECRET_KEY= (empty), and "" must fall back too.
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY") or "dev-only-insecure-key-change-me"
 if not DEBUG and SECRET_KEY.startswith("dev-only"):
     raise RuntimeError("Set DJANGO_SECRET_KEY in production")
@@ -106,3 +107,28 @@ if not DEBUG:
     SECURE_SSL_REDIRECT = True
     SECURE_REDIRECT_EXEMPT = [r"^healthz$"]  # platform health checks may use plain HTTP
     SECURE_HSTS_SECONDS = 3600  # raise once HTTPS is confirmed stable
+
+
+# ---- Email (weekly digest) ----
+# Django 6.1 replaces the EMAIL_* settings with MAILERS.
+# No EMAIL_HOST: the digest prints to the terminal (local dev).
+# EMAIL_HOST set: real SMTP through your provider (Resend, Postmark, SES...).
+if os.environ.get("EMAIL_HOST"):
+    MAILERS = {
+        "default": {
+            "BACKEND": "django.core.mail.backends.smtp.EmailBackend",
+            "OPTIONS": {
+                "host": os.environ["EMAIL_HOST"],
+                "port": int(os.environ.get("EMAIL_PORT", "587")),
+                "username": os.environ.get("EMAIL_HOST_USER", ""),
+                "password": os.environ.get("EMAIL_HOST_PASSWORD", ""),
+                "use_tls": env_bool("EMAIL_USE_TLS", True),
+            },
+        }
+    }
+else:
+    MAILERS = {"default": {"BACKEND": "django.core.mail.backends.console.EmailBackend"}}
+DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "Suburb Watch <digest@localhost>")
+
+# Public address of the Next.js site, for links inside emails.
+SITE_URL = os.environ.get("SITE_URL", "http://localhost:3000").rstrip("/")

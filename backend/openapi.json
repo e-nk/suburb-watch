@@ -200,6 +200,39 @@
           "timeline"
         ]
       }
+    },
+    "/api/unsubscribe": {
+      "post": {
+        "operationId": "watch_digest_api_unsubscribe",
+        "summary": "Unsubscribe",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnsubscribeOut"
+                }
+              }
+            }
+          }
+        },
+        "description": "Delete the subscriber entirely. One click, no login, as Australia's Spam Act expects.",
+        "tags": [
+          "digest"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnsubscribeIn"
+              }
+            }
+          },
+          "required": true
+        }
+      }
     }
   },
   "components": {
@@ -369,17 +402,6 @@
             ],
             "title": "Affordability Ratio"
           },
-          "required_income_annual": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Required Income Annual"
-          },
           "commentary": {
             "anyOf": [
               {
@@ -398,8 +420,7 @@
           "unit_growth",
           "median_price_house",
           "cash_rate_pct",
-          "affordability_ratio",
-          "required_income_annual"
+          "affordability_ratio"
         ],
         "title": "SnapshotOut",
         "type": "object"
@@ -926,6 +947,32 @@
           "real_pct"
         ],
         "title": "YearReturn",
+        "type": "object"
+      },
+      "UnsubscribeOut": {
+        "properties": {
+          "email": {
+            "title": "Email",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "title": "UnsubscribeOut",
+        "type": "object"
+      },
+      "UnsubscribeIn": {
+        "properties": {
+          "token": {
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token"
+        ],
+        "title": "UnsubscribeIn",
         "type": "object"
       }
     }

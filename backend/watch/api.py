@@ -8,6 +8,7 @@ from ninja import NinjaAPI, Schema, Status
 from ninja.errors import HttpError
 from pydantic import EmailStr, Field
 
+from .digest_api import router as digest_router
 from .models import Commentary, PipelineRun, Snapshot, Subscriber, Suburb
 from .timeline_api import router as timeline_router
 
@@ -17,6 +18,7 @@ api = NinjaAPI(
     description="Weekly suburb forecasts, affordability and reviewed commentary.",
 )
 api.add_router("", timeline_router)
+api.add_router("", digest_router)
 
 
 # ---------- schemas ----------
@@ -48,7 +50,6 @@ class SnapshotOut(Schema):
     median_price_house: float | None
     cash_rate_pct: float | None
     affordability_ratio: float | None
-    required_income_annual: float | None
     commentary: CommentaryOut | None = Field(
         None, description="Only present once a human has approved it"
     )
@@ -94,7 +95,6 @@ def _snapshot_out(s: Snapshot) -> SnapshotOut:
         median_price_house=s.median_price_house,
         cash_rate_pct=s.cash_rate_pct,
         affordability_ratio=s.affordability_ratio,
-        required_income_annual=s.required_income_annual,
         commentary=(
             CommentaryOut(headline=approved.headline, body=approved.body, model=approved.model)
             if approved
@@ -127,8 +127,11 @@ def subscribe(request, payload: SubscribeIn):
     if missing:
         raise HttpError(422, f"Unknown suburbs: {', '.join(missing)}")
     sub, created = Subscriber.objects.get_or_create(email=payload.email.lower())
-    sub.suburbs.set(found)
-    out = SubscribeOut(email=sub.email, suburbs=sorted(s.name for s in found), created=created)
+    # Add, never replace: watching a second suburb must not drop the first.
+    sub.suburbs.add(*found)
+    out = SubscribeOut(
+        email=sub.email, suburbs=sorted(sub.suburbs.values_list("name", flat=True)), created=created
+    )
     return Status(201 if created else 200, out)
 
 

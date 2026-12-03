@@ -1,3 +1,4 @@
+import { io } from "next/cache";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
@@ -7,6 +8,7 @@ import { YearBars } from "@/components/year-bars";
 import { HoldingPanel } from "@/components/holding-panel";
 import { MethodNote } from "@/components/method-note";
 import { TimeCapsulePanel } from "@/components/time-capsule-panel";
+import { WatchPanel } from "@/components/watch-panel";
 import {
   getTimeline,
   type PropertyType,
@@ -49,6 +51,8 @@ async function SuburbContent({ params, searchParams }: Props) {
   const view: View = one(sp.view) === "real" ? "real" : "nominal";
 
   // No month in the URL: default the time capsule to ten years ago, without writing it in.
+  // io() tells Next the clock is read per request, not frozen into the prerendered shell.
+  if (!bought) await io();
   const wanted = bought ?? `${new Date().getFullYear() - 10}-01`;
   let t: Timeline;
   let notice: string | null = null;
@@ -78,7 +82,7 @@ async function SuburbContent({ params, searchParams }: Props) {
             {pct(t.growth.cagr_real_pct, 1)} after inflation
           </p>
         </div>
-        <div className="flex gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <Segmented
             label="Property type"
             options={[
@@ -93,6 +97,12 @@ async function SuburbContent({ params, searchParams }: Props) {
               { label: "Real", href: link({ view: "real" }), selected: view === "real" },
             ]}
           />
+          <a
+            href="#watch"
+            className="rounded-control bg-ink px-4 py-[9px] text-sm font-medium text-white hover:opacity-90"
+          >
+            Watch
+          </a>
         </div>
       </header>
 
@@ -120,6 +130,7 @@ async function SuburbContent({ params, searchParams }: Props) {
       </div>
 
       <YearBars t={t} view={view} />
+      <WatchPanel suburb={t.suburb} />
       <MethodNote t={t} />
     </article>
   );

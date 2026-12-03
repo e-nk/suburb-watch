@@ -1,0 +1,17 @@
+{% load digest_format %}Suburb Watch
+Week of {{ week_of|date:"j F Y" }}
+
+{% if rate_line %}{{ rate_line }}
+{% endif %}{% for s in items %}
+{{ s.name }}
+  Median house price      {{ s.price_now|money }}
+  Last month              {{ s.change_month_pct|signed }}
+  Last 12 months          {{ s.change_year_pct|signed }}
+  Forecast, 12 months     {{ s.forecast_mid|pct }} (range {{ s.forecast_low|pct }} to {{ s.forecast_high|pct }}){% if s.forecast_move is not None %}, last week {{ s.forecast_prev_mid|pct }}{% endif %}
+{% if s.note_body %}
+  {{ s.note_headline }}
+  {{ s.note_body }}
+{% endif %}  {{ s.url }}
+{% endfor %}
+Data by Microburbs. Forecasts are a range, not a promise. Nothing here is financial advice.
+Unsubscribe: {{ unsubscribe_url }}
