@@ -12,6 +12,7 @@ from suburbwatch_core.parsing import (
     ForecastBand,
     parse_cash_rate,
     parse_forecast,
+    parse_household_income,
     parse_median_prices,
 )
 from suburbwatch_core.snapshot import collect
@@ -197,3 +198,24 @@ def test_collect_survives_partial_failure():
     assert "median_sale_price" in snap.errors
     assert snap.affordability_ratio is None  # no price -> no ratio, and no crash
     assert snap.facts()["population"] == 6280
+
+
+def test_parse_household_income_converts_annual_to_weekly():
+    inc = parse_household_income(load("demographics_income.bondi.json")["data"])
+    assert inc.median_annual == 132_600
+    assert inc.median_weekly == 2550.0
+    assert inc.brackets[">$156k"] == 0.165
+    assert sum(inc.brackets.values()) == pytest.approx(1, abs=0.01)
+
+
+def test_parse_household_income_rejects_inconsistent_median():
+    rows = load("demographics_income.bondi.json")["data"]
+    rows[0] = {**rows[0], "median_income": 999}
+    with pytest.raises(ValueError, match="inconsistent"):
+        parse_household_income(rows)
+
+
+def test_parse_household_income_rejects_missing_brackets():
+    rows = load("demographics_income.bondi.json")["data"][:2]  # shares sum to 0.546
+    with pytest.raises(ValueError, match="sum to"):
+        parse_household_income(rows)

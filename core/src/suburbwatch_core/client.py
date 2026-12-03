@@ -113,6 +113,9 @@ class MicroburbsClient:
     def suburb_median_sale_price(self, suburb: str) -> ApiResponse:
         return self.get(endpoints.SUBURB_MEDIAN_SALE_PRICE.format(suburb=_seg(suburb)))
 
+    def suburb_household_income(self, suburb: str) -> ApiResponse:
+        return self.get(endpoints.SUBURB_DEMOGRAPHICS_INCOME.format(suburb=_seg(suburb)))
+
     def cash_rate(self) -> ApiResponse:
         return self.get(endpoints.ECONOMICS_CASH_RATE)
 

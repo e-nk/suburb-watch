@@ -11,13 +11,11 @@ from . import analysis
 from .client import MicroburbsClient, MicroburbsError
 from .parsing import (
     SuburbForecast,
-    first_number,
     parse_cash_rate,
     parse_forecast,
+    parse_household_income,
     parse_median_prices,
 )
-
-INCOME_KEYS = ("median_household_income_weekly", "household_income_weekly", "household_income")
 
 
 class SuburbSnapshot(BaseModel):
@@ -89,7 +87,13 @@ def collect(
 
     median_data = attempt("median_sale_price", lambda: client.suburb_median_sale_price(suburb))
     snap.median_price_house = parse_median_prices(median_data).house
-    snap.household_income_weekly = first_number(snap.summary, INCOME_KEYS)
+    income_data = attempt("income", lambda: client.suburb_household_income(suburb))
+    if income_data is not None:
+        try:
+            income = parse_household_income(income_data)
+            snap.household_income_weekly = income.median_weekly if income else None
+        except ValueError as exc:
+            snap.errors["income_parse"] = str(exc)
     snap.cash_rate_pct = cash_rate_pct
 
     if snap.median_price_house and snap.household_income_weekly and cash_rate_pct is not None:

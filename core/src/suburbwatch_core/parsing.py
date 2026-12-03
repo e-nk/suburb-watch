@@ -4,6 +4,7 @@ Verified against live sandbox responses (Dec 2026). Units are the trap:
 - /forecast/sale returns growth as FRACTIONS (0.0683 = 6.83%). Converted to percent here.
 - /economics/cash-rate returns cash_rate_target in PERCENT (4.35). Kept as is.
 - /market/median-sale-price returns dollars under "house" and "unit".
+- /demographics/income returns median household income in AUD PER YEAR. Converted to weekly.
 Every value leaves this module in percent or dollars. Nothing downstream converts units.
 """
 
@@ -107,23 +108,37 @@ def parse_cash_rate(data: Any) -> CashRate | None:
     )
 
 
-# ---------- temporary ----------
-def first_number(data: Any, keys: tuple[str, ...]) -> float | None:
-    """TEMPORARY: only used for household income until the demographics endpoint is wired.
+# ---------- household income ----------
+class HouseholdIncome(BaseModel):
+    """Suburb median household income, plus the share of households in each bracket."""
 
-    Exact key match, searched depth first.
-    """
-    if isinstance(data, dict):
-        for k in keys:
-            if isinstance(data.get(k), int | float):
-                return float(data[k])
-        for v in data.values():
-            hit = first_number(v, keys)
-            if hit is not None:
-                return hit
-    elif isinstance(data, list):
-        for item in data:
-            hit = first_number(item, keys)
-            if hit is not None:
-                return hit
-    return None
+    median_annual: float
+    brackets: dict[str, float]
+
+    @property
+    def median_weekly(self) -> float:
+        return round(self.median_annual / 52, 2)
+
+
+def parse_household_income(data: Any) -> HouseholdIncome | None:
+    """One row per income bracket; median_income repeats on every row and must agree."""
+    if not isinstance(data, list):
+        return None
+    rows = [
+        r
+        for r in data
+        if isinstance(r, dict) and r.get("age_bracket") is None and r.get("gender") is None
+    ]
+    if not rows:
+        return None
+
+    medians = {r.get("median_income") for r in rows}
+    if len(medians) != 1 or None in medians:
+        raise ValueError(f"inconsistent median_income across brackets: {medians}")
+
+    brackets = {r["income_bracket"]: float(r["proportion"]) for r in rows}
+    total = sum(brackets.values())
+    if abs(total - 1) > 0.01:
+        raise ValueError(f"income bracket shares sum to {total:.4f}, expected about 1")
+
+    return HouseholdIncome(median_annual=float(medians.pop()), brackets=brackets)

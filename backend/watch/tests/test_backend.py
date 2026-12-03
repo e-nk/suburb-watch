@@ -25,6 +25,7 @@ def fake_microburbs(request: httpx.Request) -> httpx.Response:
         "/forecast/sale": "forecast_sale.bondi.json",
         "/median-sale-price": "median_sale_price.bondi.json",
         "/cash-rate": "cash_rate.json",
+        "/demographics/income": "demographics_income.bondi.json",
     }
     for suffix, fixture in routes.items():
         if request.url.path.endswith(suffix):
@@ -51,14 +52,19 @@ def test_seed_creates_nine(seeded):
 def test_pipeline_end_to_end(seeded, mb):
     run = run_pipeline(mb, [seeded], SETTINGS, week=date(2026, 12, 3))
     assert run.status == PipelineRun.Status.SUCCEEDED
-    assert run.call_count == 4  # cash rate + 3 per suburb
+    assert run.call_count == 5  # cash rate + 4 per suburb
+
     snap = Snapshot.objects.get(suburb=seeded)
     assert snap.week == date(2026, 11, 30)  # normalised to Monday
     assert snap.house_growth_mid == 6.83
     assert snap.median_price_house == 4_080_000
     assert snap.cash_rate_pct == 4.35
+    assert snap.household_income_weekly == 2550.0
+    assert snap.affordability_ratio == pytest.approx(1.94, abs=0.01)
+
     seeded.refresh_from_db()
     assert seeded.postcode == "2280" and seeded.population == 6280
+
     c = snap.commentary
     assert c.status == Commentary.Status.DRAFT and c.factcheck["passed"]
 
