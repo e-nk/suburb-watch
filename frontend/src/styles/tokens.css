@@ -1,44 +1,40 @@
 /*
- * Design tokens. PLACEHOLDER VALUES.
+ * Suburb Watch design tokens. Light only. Flat colour: no gradients, no glows, no shadows.
  *
- * Source of truth will be the Figma variables collection. Once the Figma file exists,
- * export its variables and replace the values below, keeping the names. Components
- * only ever use these names (through the Tailwind theme in globals.css), never raw hex.
+ * Palette source: Enock's exported colours. Derived values (marked) exist only where the
+ * palette had no colour that passes WCAG contrast on a light background:
+ *   text on #F5F5F7 needs 4.5:1, chart marks need 3:1.
  */
 
 :root {
-  /* colour: surfaces and text */
-  --sw-surface: #ffffff;
-  --sw-surface-raised: #f6f6f4;
-  --sw-text: #141414;
-  --sw-text-muted: #5c5c58;
-  --sw-border: #e4e4df;
+  /* surfaces */
+  --sw-bg: #f5f5f7; /* page. Derived: Apple's light grey */
+  --sw-surface: #ffffff; /* panels */
+  --sw-line: #e3e3e8; /* hairlines. Derived */
 
-  /* colour: brand and data */
-  --sw-accent: #1f4d3a;
-  --sw-band-fill: #1f4d3a1f; /* forecast range */
-  --sw-band-line: #1f4d3a; /* most-likely line */
-  --sw-positive: #2f6b3c;
-  --sw-negative: #9b2c2c;
+  /* text */
+  --sw-ink: #0c0c0e; /* 17.9:1 on bg */
+  --sw-ink-muted: #6e6e73; /* 4.7:1 on bg. Derived */
+  --sw-navy: #161139; /* strong ink for data lines, 16.4:1 */
+
+  /* accent: the only saturated colour in the UI */
+  --sw-accent: #4e4cff; /* 5.1:1 on bg, white text on it 5.5:1 */
+
+  /* flat tints, for chart areas and selected states only */
+  --sw-tint-indigo: #e5e6ff;
+  --sw-tint-blue: #ddefff;
+  --sw-tint-sky: #c6ddff;
+  --sw-tint-aqua: #d0f9fc;
+
+  /* returns. Darker forms of the palette's #28C840 / #FF5F57, which fail on light */
+  --sw-gain: #127a2c; /* 5.0:1 */
+  --sw-loss: #b8352b; /* 5.4:1 */
 
   /* type */
   --sw-font-sans: var(--font-geist-sans), system-ui, sans-serif;
-  --sw-font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --sw-font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
 
-  /* shape and space */
-  --sw-radius: 10px;
-  --sw-space-unit: 4px;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --sw-surface: #0e0f0e;
-    --sw-surface-raised: #171917;
-    --sw-text: #ededea;
-    --sw-text-muted: #9a9a94;
-    --sw-border: #2a2c2a;
-    --sw-accent: #7fc79a;
-    --sw-band-fill: #7fc79a24;
-    --sw-band-line: #7fc79a;
-  }
+  /* shape */
+  --sw-radius: 14px;
+  --sw-radius-sm: 10px;
 }

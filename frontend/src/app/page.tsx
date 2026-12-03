@@ -24,7 +24,7 @@ async function SuburbList() {
     suburbs = await fetchSuburbs();
   } catch {
     return (
-      <p className="mt-8 text-negative">
+      <p className="mt-8 text-loss">
         Backend not reachable at {process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000"}. Run{" "}
         <code>make dev-backend</code>.
       </p>
