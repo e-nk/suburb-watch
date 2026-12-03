@@ -1,0 +1,449 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Suburb Watch API",
+    "version": "0.1.0",
+    "description": "Weekly suburb forecasts, affordability and reviewed commentary."
+  },
+  "paths": {
+    "/api/suburbs": {
+      "get": {
+        "operationId": "watch_api_list_suburbs",
+        "summary": "List Suburbs",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SuburbOut"
+                  },
+                  "title": "Response",
+                  "type": "array"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "suburbs"
+        ]
+      }
+    },
+    "/api/suburbs/{name}": {
+      "get": {
+        "operationId": "watch_api_suburb_detail",
+        "summary": "Suburb Detail",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "schema": {
+              "title": "Name",
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "weeks",
+            "schema": {
+              "default": 12,
+              "title": "Weeks",
+              "type": "integer"
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuburbDetailOut"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "suburbs"
+        ]
+      }
+    },
+    "/api/subscribe": {
+      "post": {
+        "operationId": "watch_api_subscribe",
+        "summary": "Subscribe",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubscribeOut"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubscribeOut"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "subscribers"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubscribeIn"
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
+    "/api/runs/latest": {
+      "get": {
+        "operationId": "watch_api_latest_run",
+        "summary": "Latest Run",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunOut"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "ops"
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "SuburbOut": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "state_abbr": {
+            "title": "State Abbr",
+            "type": "string"
+          },
+          "postcode": {
+            "title": "Postcode",
+            "type": "string"
+          },
+          "lat": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lat"
+          },
+          "lng": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lng"
+          },
+          "population": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Population"
+          }
+        },
+        "required": [
+          "name",
+          "state_abbr",
+          "postcode",
+          "lat",
+          "lng",
+          "population"
+        ],
+        "title": "SuburbOut",
+        "type": "object"
+      },
+      "Band": {
+        "properties": {
+          "low": {
+            "title": "Low",
+            "type": "number"
+          },
+          "mid": {
+            "title": "Mid",
+            "type": "number"
+          },
+          "high": {
+            "title": "High",
+            "type": "number"
+          }
+        },
+        "required": [
+          "low",
+          "mid",
+          "high"
+        ],
+        "title": "Band",
+        "type": "object"
+      },
+      "CommentaryOut": {
+        "properties": {
+          "headline": {
+            "title": "Headline",
+            "type": "string"
+          },
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          }
+        },
+        "required": [
+          "headline",
+          "body",
+          "model"
+        ],
+        "title": "CommentaryOut",
+        "type": "object"
+      },
+      "SnapshotOut": {
+        "properties": {
+          "week": {
+            "format": "date",
+            "title": "Week",
+            "type": "string"
+          },
+          "house_growth": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Band"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "unit_growth": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Band"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "median_price_house": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Median Price House"
+          },
+          "cash_rate_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cash Rate Pct"
+          },
+          "affordability_ratio": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Affordability Ratio"
+          },
+          "commentary": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CommentaryOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only present once a human has approved it"
+          }
+        },
+        "required": [
+          "week",
+          "house_growth",
+          "unit_growth",
+          "median_price_house",
+          "cash_rate_pct",
+          "affordability_ratio"
+        ],
+        "title": "SnapshotOut",
+        "type": "object"
+      },
+      "SuburbDetailOut": {
+        "properties": {
+          "suburb": {
+            "$ref": "#/components/schemas/SuburbOut"
+          },
+          "latest": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SnapshotOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/SnapshotOut"
+            },
+            "title": "History",
+            "type": "array"
+          }
+        },
+        "required": [
+          "suburb",
+          "latest",
+          "history"
+        ],
+        "title": "SuburbDetailOut",
+        "type": "object"
+      },
+      "SubscribeOut": {
+        "properties": {
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "suburbs": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Suburbs",
+            "type": "array"
+          },
+          "created": {
+            "title": "Created",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "email",
+          "suburbs",
+          "created"
+        ],
+        "title": "SubscribeOut",
+        "type": "object"
+      },
+      "SubscribeIn": {
+        "properties": {
+          "email": {
+            "format": "email",
+            "title": "Email",
+            "type": "string"
+          },
+          "suburbs": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 10,
+            "minItems": 1,
+            "title": "Suburbs",
+            "type": "array"
+          }
+        },
+        "required": [
+          "email",
+          "suburbs"
+        ],
+        "title": "SubscribeIn",
+        "type": "object"
+      },
+      "RunOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "started_at": {
+            "title": "Started At",
+            "type": "string"
+          },
+          "call_count": {
+            "title": "Call Count",
+            "type": "integer"
+          },
+          "total_cost_cents": {
+            "title": "Total Cost Cents",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "started_at",
+          "call_count",
+          "total_cost_cents"
+        ],
+        "title": "RunOut",
+        "type": "object"
+      }
+    }
+  },
+  "servers": []
+}
