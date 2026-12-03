@@ -137,6 +137,69 @@
           "ops"
         ]
       }
+    },
+    "/api/suburbs/{name}/timeline": {
+      "get": {
+        "operationId": "watch_timeline_api_suburb_timeline",
+        "summary": "Suburb Timeline",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "schema": {
+              "title": "Name",
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "property_type",
+            "schema": {
+              "default": "house",
+              "enum": [
+                "house",
+                "unit"
+              ],
+              "title": "Property Type",
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "bought",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Bought"
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TimelineOut"
+                }
+              }
+            }
+          }
+        },
+        "description": "`bought` is a month, YYYY-MM. Omit it to skip the time capsule.",
+        "tags": [
+          "timeline"
+        ]
+      }
     }
   },
   "components": {
@@ -453,6 +516,411 @@
           "total_cost_cents"
         ],
         "title": "RunOut",
+        "type": "object"
+      },
+      "Capsule": {
+        "properties": {
+          "bought": {
+            "format": "date",
+            "title": "Bought",
+            "type": "string"
+          },
+          "as_of": {
+            "format": "date",
+            "title": "As Of",
+            "type": "string"
+          },
+          "years": {
+            "title": "Years",
+            "type": "number"
+          },
+          "price_paid": {
+            "title": "Price Paid",
+            "type": "number"
+          },
+          "price_paid_real": {
+            "title": "Price Paid Real",
+            "type": "number"
+          },
+          "value_now": {
+            "title": "Value Now",
+            "type": "number"
+          },
+          "multiple": {
+            "title": "Multiple",
+            "type": "number"
+          },
+          "multiple_real": {
+            "title": "Multiple Real",
+            "type": "number"
+          },
+          "cagr_nominal_pct": {
+            "title": "Cagr Nominal Pct",
+            "type": "number"
+          },
+          "cagr_real_pct": {
+            "title": "Cagr Real Pct",
+            "type": "number"
+          },
+          "worst_fall_nominal": {
+            "$ref": "#/components/schemas/DrawdownOut"
+          },
+          "worst_fall_real": {
+            "$ref": "#/components/schemas/DrawdownOut"
+          },
+          "cash_rate_then_pct": {
+            "title": "Cash Rate Then Pct",
+            "type": "number"
+          },
+          "cash_rate_now_pct": {
+            "title": "Cash Rate Now Pct",
+            "type": "number"
+          }
+        },
+        "required": [
+          "bought",
+          "as_of",
+          "years",
+          "price_paid",
+          "price_paid_real",
+          "value_now",
+          "multiple",
+          "multiple_real",
+          "cagr_nominal_pct",
+          "cagr_real_pct",
+          "worst_fall_nominal",
+          "worst_fall_real",
+          "cash_rate_then_pct",
+          "cash_rate_now_pct"
+        ],
+        "title": "Capsule",
+        "type": "object"
+      },
+      "DrawdownOut": {
+        "properties": {
+          "max_drawdown_pct": {
+            "title": "Max Drawdown Pct",
+            "type": "number"
+          },
+          "peak_date": {
+            "format": "date",
+            "title": "Peak Date",
+            "type": "string"
+          },
+          "peak_value": {
+            "title": "Peak Value",
+            "type": "number"
+          },
+          "trough_date": {
+            "format": "date",
+            "title": "Trough Date",
+            "type": "string"
+          },
+          "trough_value": {
+            "title": "Trough Value",
+            "type": "number"
+          },
+          "recovered_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recovered Date"
+          },
+          "current_drawdown_pct": {
+            "title": "Current Drawdown Pct",
+            "type": "number"
+          },
+          "high_date": {
+            "format": "date",
+            "title": "High Date",
+            "type": "string"
+          },
+          "high_value": {
+            "title": "High Value",
+            "type": "number"
+          }
+        },
+        "required": [
+          "max_drawdown_pct",
+          "peak_date",
+          "peak_value",
+          "trough_date",
+          "trough_value",
+          "recovered_date",
+          "current_drawdown_pct",
+          "high_date",
+          "high_value"
+        ],
+        "title": "DrawdownOut",
+        "type": "object"
+      },
+      "Forecast": {
+        "properties": {
+          "low_pct": {
+            "title": "Low Pct",
+            "type": "number"
+          },
+          "mid_pct": {
+            "title": "Mid Pct",
+            "type": "number"
+          },
+          "high_pct": {
+            "title": "High Pct",
+            "type": "number"
+          },
+          "week": {
+            "format": "date",
+            "title": "Week",
+            "type": "string"
+          }
+        },
+        "required": [
+          "low_pct",
+          "mid_pct",
+          "high_pct",
+          "week"
+        ],
+        "title": "Forecast",
+        "type": "object"
+      },
+      "Growth": {
+        "properties": {
+          "years": {
+            "title": "Years",
+            "type": "number"
+          },
+          "multiple": {
+            "title": "Multiple",
+            "type": "number"
+          },
+          "multiple_real": {
+            "title": "Multiple Real",
+            "type": "number"
+          },
+          "cagr_nominal_pct": {
+            "title": "Cagr Nominal Pct",
+            "type": "number"
+          },
+          "cagr_real_pct": {
+            "title": "Cagr Real Pct",
+            "type": "number"
+          }
+        },
+        "required": [
+          "years",
+          "multiple",
+          "multiple_real",
+          "cagr_nominal_pct",
+          "cagr_real_pct"
+        ],
+        "title": "Growth",
+        "type": "object"
+      },
+      "Holding": {
+        "properties": {
+          "gross_yield_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gross Yield Pct"
+          },
+          "cash_rate_pct": {
+            "title": "Cash Rate Pct",
+            "type": "number"
+          },
+          "mortgage_rate_pct": {
+            "title": "Mortgage Rate Pct",
+            "type": "number"
+          },
+          "lender_margin_pp": {
+            "title": "Lender Margin Pp",
+            "type": "number"
+          },
+          "carry_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Carry Pct"
+          }
+        },
+        "required": [
+          "gross_yield_pct",
+          "cash_rate_pct",
+          "mortgage_rate_pct",
+          "lender_margin_pp",
+          "carry_pct"
+        ],
+        "title": "Holding",
+        "type": "object"
+      },
+      "Point": {
+        "properties": {
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "required": [
+          "date",
+          "value"
+        ],
+        "title": "Point",
+        "type": "object"
+      },
+      "TimelineOut": {
+        "properties": {
+          "suburb": {
+            "title": "Suburb",
+            "type": "string"
+          },
+          "property_type": {
+            "enum": [
+              "house",
+              "unit"
+            ],
+            "title": "Property Type",
+            "type": "string"
+          },
+          "as_of": {
+            "format": "date",
+            "title": "As Of",
+            "type": "string"
+          },
+          "real_dollars_of": {
+            "format": "date",
+            "title": "Real Dollars Of",
+            "type": "string"
+          },
+          "nominal": {
+            "items": {
+              "$ref": "#/components/schemas/Point"
+            },
+            "title": "Nominal",
+            "type": "array"
+          },
+          "real": {
+            "items": {
+              "$ref": "#/components/schemas/Point"
+            },
+            "title": "Real",
+            "type": "array"
+          },
+          "gross_yield": {
+            "items": {
+              "$ref": "#/components/schemas/Point"
+            },
+            "title": "Gross Yield",
+            "type": "array"
+          },
+          "cash_rate": {
+            "items": {
+              "$ref": "#/components/schemas/Point"
+            },
+            "title": "Cash Rate",
+            "type": "array"
+          },
+          "growth": {
+            "$ref": "#/components/schemas/Growth"
+          },
+          "drawdown_nominal": {
+            "$ref": "#/components/schemas/DrawdownOut"
+          },
+          "drawdown_real": {
+            "$ref": "#/components/schemas/DrawdownOut"
+          },
+          "calendar_returns": {
+            "items": {
+              "$ref": "#/components/schemas/YearReturn"
+            },
+            "title": "Calendar Returns",
+            "type": "array"
+          },
+          "holding": {
+            "$ref": "#/components/schemas/Holding"
+          },
+          "forecast": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Forecast"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "capsule": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Capsule"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "suburb",
+          "property_type",
+          "as_of",
+          "real_dollars_of",
+          "nominal",
+          "real",
+          "gross_yield",
+          "cash_rate",
+          "growth",
+          "drawdown_nominal",
+          "drawdown_real",
+          "calendar_returns",
+          "holding",
+          "forecast",
+          "capsule"
+        ],
+        "title": "TimelineOut",
+        "type": "object"
+      },
+      "YearReturn": {
+        "properties": {
+          "year": {
+            "title": "Year",
+            "type": "integer"
+          },
+          "nominal_pct": {
+            "title": "Nominal Pct",
+            "type": "number"
+          },
+          "real_pct": {
+            "title": "Real Pct",
+            "type": "number"
+          }
+        },
+        "required": [
+          "year",
+          "nominal_pct",
+          "real_pct"
+        ],
+        "title": "YearReturn",
         "type": "object"
       }
     }

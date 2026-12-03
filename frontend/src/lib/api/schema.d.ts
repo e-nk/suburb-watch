@@ -72,6 +72,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/suburbs/{name}/timeline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Suburb Timeline
+         * @description `bought` is a month, YYYY-MM. Omit it to skip the time capsule.
+         */
+        get: operations["watch_timeline_api_suburb_timeline"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -167,6 +187,166 @@ export interface components {
             call_count: number;
             /** Total Cost Cents */
             total_cost_cents: number;
+        };
+        /** Capsule */
+        Capsule: {
+            /**
+             * Bought
+             * Format: date
+             */
+            bought: string;
+            /**
+             * As Of
+             * Format: date
+             */
+            as_of: string;
+            /** Years */
+            years: number;
+            /** Price Paid */
+            price_paid: number;
+            /** Price Paid Real */
+            price_paid_real: number;
+            /** Value Now */
+            value_now: number;
+            /** Multiple */
+            multiple: number;
+            /** Multiple Real */
+            multiple_real: number;
+            /** Cagr Nominal Pct */
+            cagr_nominal_pct: number;
+            /** Cagr Real Pct */
+            cagr_real_pct: number;
+            worst_fall_nominal: components["schemas"]["DrawdownOut"];
+            worst_fall_real: components["schemas"]["DrawdownOut"];
+            /** Cash Rate Then Pct */
+            cash_rate_then_pct: number;
+            /** Cash Rate Now Pct */
+            cash_rate_now_pct: number;
+        };
+        /** DrawdownOut */
+        DrawdownOut: {
+            /** Max Drawdown Pct */
+            max_drawdown_pct: number;
+            /**
+             * Peak Date
+             * Format: date
+             */
+            peak_date: string;
+            /** Peak Value */
+            peak_value: number;
+            /**
+             * Trough Date
+             * Format: date
+             */
+            trough_date: string;
+            /** Trough Value */
+            trough_value: number;
+            /** Recovered Date */
+            recovered_date: string | null;
+            /** Current Drawdown Pct */
+            current_drawdown_pct: number;
+            /**
+             * High Date
+             * Format: date
+             */
+            high_date: string;
+            /** High Value */
+            high_value: number;
+        };
+        /** Forecast */
+        Forecast: {
+            /** Low Pct */
+            low_pct: number;
+            /** Mid Pct */
+            mid_pct: number;
+            /** High Pct */
+            high_pct: number;
+            /**
+             * Week
+             * Format: date
+             */
+            week: string;
+        };
+        /** Growth */
+        Growth: {
+            /** Years */
+            years: number;
+            /** Multiple */
+            multiple: number;
+            /** Multiple Real */
+            multiple_real: number;
+            /** Cagr Nominal Pct */
+            cagr_nominal_pct: number;
+            /** Cagr Real Pct */
+            cagr_real_pct: number;
+        };
+        /** Holding */
+        Holding: {
+            /** Gross Yield Pct */
+            gross_yield_pct: number | null;
+            /** Cash Rate Pct */
+            cash_rate_pct: number;
+            /** Mortgage Rate Pct */
+            mortgage_rate_pct: number;
+            /** Lender Margin Pp */
+            lender_margin_pp: number;
+            /** Carry Pct */
+            carry_pct: number | null;
+        };
+        /** Point */
+        Point: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Value */
+            value: number;
+        };
+        /** TimelineOut */
+        TimelineOut: {
+            /** Suburb */
+            suburb: string;
+            /**
+             * Property Type
+             * @enum {string}
+             */
+            property_type: "house" | "unit";
+            /**
+             * As Of
+             * Format: date
+             */
+            as_of: string;
+            /**
+             * Real Dollars Of
+             * Format: date
+             */
+            real_dollars_of: string;
+            /** Nominal */
+            nominal: components["schemas"]["Point"][];
+            /** Real */
+            real: components["schemas"]["Point"][];
+            /** Gross Yield */
+            gross_yield: components["schemas"]["Point"][];
+            /** Cash Rate */
+            cash_rate: components["schemas"]["Point"][];
+            growth: components["schemas"]["Growth"];
+            drawdown_nominal: components["schemas"]["DrawdownOut"];
+            drawdown_real: components["schemas"]["DrawdownOut"];
+            /** Calendar Returns */
+            calendar_returns: components["schemas"]["YearReturn"][];
+            holding: components["schemas"]["Holding"];
+            forecast: components["schemas"]["Forecast"] | null;
+            capsule: components["schemas"]["Capsule"] | null;
+        };
+        /** YearReturn */
+        YearReturn: {
+            /** Year */
+            year: number;
+            /** Nominal Pct */
+            nominal_pct: number;
+            /** Real Pct */
+            real_pct: number;
         };
     };
     responses: never;
@@ -270,6 +450,31 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RunOut"];
+                };
+            };
+        };
+    };
+    watch_timeline_api_suburb_timeline: {
+        parameters: {
+            query?: {
+                property_type?: "house" | "unit";
+                bought?: string | null;
+            };
+            header?: never;
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimelineOut"];
                 };
             };
         };
