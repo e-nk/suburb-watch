@@ -51,8 +51,8 @@ async function SuburbContent({ params, searchParams }: Props) {
   const view: View = one(sp.view) === "real" ? "real" : "nominal";
 
   // No month in the URL: default the time capsule to ten years ago, without writing it in.
-  // io() tells Next the clock is read per request, not frozen into the prerendered shell.
-  if (!bought) await io();
+    // Every suburb page is built per request (fresh data, today's date), never prerendered.
+  await io();
   const wanted = bought ?? `${new Date().getFullYear() - 10}-01`;
   let t: Timeline;
   let notice: string | null = null;
@@ -106,7 +106,7 @@ async function SuburbContent({ params, searchParams }: Props) {
         </div>
       </header>
 
-      <section className="rounded-panel border border-line bg-surface p-6 md:p-8">
+      <section className="-mx-6 border-y border-line bg-surface px-4 py-6 sm:mx-0 sm:rounded-panel sm:border sm:p-6 md:p-8">
         <p className="mb-4 text-sm text-ink-muted">
           {view === "real"
             ? "Median price in today's dollars, deflated by headline CPI. Shaded: periods of rising rates."

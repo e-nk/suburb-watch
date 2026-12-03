@@ -33,7 +33,13 @@ export function YearBars({ t, view }: { t: Timeline; view: View }) {
         Change in the median {t.property_type} price
         {view === "real" ? " after inflation" : ""}, December to December. {thisYear} is year to date.
       </p>
-      <svg viewBox={`0 0 ${W} ${H}`} className="mt-6 h-auto w-full" role="img" aria-label="Calendar-year returns">
+      <PhoneRows rows={rows} thisYear={thisYear} />
+      <svg
+        viewBox={`0 0 ${W} ${H}`}
+        className="mt-6 hidden h-auto w-full sm:block"
+        role="img"
+        aria-label="Calendar-year returns"
+      >
         <line x1={0} x2={W} y1={zero} y2={zero} stroke="var(--sw-ink)" />
         {rows.map((r, i) => {
           const cx = i * col + col / 2;
@@ -62,5 +68,40 @@ export function YearBars({ t, view }: { t: Timeline; view: View }) {
         })}
       </svg>
     </section>
+  );
+}
+
+/**
+ * Phones: one row per year, newest first. Bars grow left (falls) or right (rises) from a
+ * shared zero, on the same scale for both directions.
+ */
+function PhoneRows({ rows, thisYear }: { rows: { year: number; v: number }[]; thisYear: number }) {
+  const maxUp = Math.max(...rows.map((r) => r.v), 0);
+  const maxDown = Math.max(...rows.map((r) => -r.v), 0);
+  const span = maxUp + maxDown || 1;
+  const zero = (maxDown / span) * 100; // % from the left where zero sits
+  return (
+    <ul className="mt-6 space-y-2 sm:hidden" aria-label="Calendar-year returns">
+      {[...rows].reverse().map((r) => {
+        const width = (Math.abs(r.v) / span) * 100;
+        const up = r.v >= 0;
+        return (
+          <li key={r.year} className="tabular grid grid-cols-[4.5rem_1fr_4rem] items-center gap-3 font-mono text-[13px]">
+            <span className="text-ink-muted">
+              {r.year}
+              {r.year === thisYear ? " YTD" : ""}
+            </span>
+            <span className="relative h-3">
+              <span className="absolute inset-y-[-3px] w-px bg-ink" style={{ left: `${zero}%` }} />
+              <span
+                className={`absolute inset-y-0 ${up ? "bg-navy" : "bg-loss"}`}
+                style={{ left: `${up ? zero : zero - width}%`, width: `${Math.max(width, 0.5)}%` }}
+              />
+            </span>
+            <span className={`text-right ${up ? "text-ink" : "text-loss"}`}>{signedPct(r.v)}</span>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
