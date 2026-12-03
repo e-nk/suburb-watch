@@ -747,6 +747,10 @@
             "title": "Lender Margin Pp",
             "type": "number"
           },
+          "income_needed_annual": {
+            "title": "Income Needed Annual",
+            "type": "number"
+          },
           "carry_pct": {
             "anyOf": [
               {
@@ -764,6 +768,7 @@
           "cash_rate_pct",
           "mortgage_rate_pct",
           "lender_margin_pp",
+          "income_needed_annual",
           "carry_pct"
         ],
         "title": "Holding",

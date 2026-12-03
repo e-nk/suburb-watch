@@ -3,6 +3,9 @@ import { Suspense } from "react";
 
 import { hrefWith, Segmented } from "@/components/segmented";
 import { TimelineChart } from "@/components/timeline-chart";
+import { YearBars } from "@/components/year-bars";
+import { HoldingPanel } from "@/components/holding-panel";
+import { MethodNote } from "@/components/method-note";
 import { TimeCapsulePanel } from "@/components/time-capsule-panel";
 import {
   getTimeline,
@@ -20,8 +23,8 @@ type Props = {
 };
 
 /*
- * STEP 4: the time capsule. Drag the marker (or use arrow keys); the month goes into ?bought=
- * and the server recomputes the panel. Holding-today and year-by-year panels arrive next.
+ * The suburb timeline: chart with draggable time capsule, holding costs, year-by-year returns.
+ * Every view lives in the URL: ?type=unit, ?view=real, ?bought=2015-01.
  */
 export default function SuburbPage(props: Props) {
   return (
@@ -65,7 +68,7 @@ async function SuburbContent({ params, searchParams }: Props) {
   const link = (patch: Record<string, string | null>) =>
     hrefWith(`/suburbs/${encodeURIComponent(name)}`, current, patch);
   return (
-    <article className="space-y-10">
+    <article className="space-y-14">
       <header className="flex flex-wrap items-end justify-between gap-6">
         <div className="space-y-3">
           <h1 className="text-6xl font-semibold tracking-tight">{t.suburb}</h1>
@@ -111,7 +114,13 @@ async function SuburbContent({ params, searchParams }: Props) {
             <p className="text-sm text-ink-muted">Click the chart to pick a purchase month.</p>
           )}
         </div>
+        <div className="border-t-2 border-ink pt-5">
+          <HoldingPanel t={t} />
+        </div>
       </div>
+
+      <YearBars t={t} view={view} />
+      <MethodNote t={t} />
     </article>
   );
 }

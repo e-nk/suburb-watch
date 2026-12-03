@@ -6,6 +6,7 @@ from dataclasses import dataclass
 
 import pandas as pd
 
+from suburbwatch_core import analysis
 from suburbwatch_core import series as core_series
 from suburbwatch_core import timeline as tl
 from suburbwatch_core.config import get_settings
@@ -111,6 +112,11 @@ def build_timeline(suburb: Suburb, property_type: str, bought: pd.Timestamp | No
             "cash_rate_pct": cash_now,
             "mortgage_rate_pct": round(cash_now + settings.lender_margin_pp, 2),
             "lender_margin_pp": settings.lender_margin_pp,
+            "income_needed_annual": round(
+                analysis.required_household_income(
+                    float(x.price.iloc[-1]), cash_now, settings.lender_margin_pp
+                )
+            ),
             "carry_pct": (
                 tl.carry_pct(gross_yield, cash_now, settings.lender_margin_pp)
                 if gross_yield is not None

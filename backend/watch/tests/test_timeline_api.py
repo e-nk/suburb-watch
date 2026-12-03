@@ -82,6 +82,7 @@ def test_timeline_numbers(loaded):
     assert body["drawdown_real"]["current_drawdown_pct"] == -14.2
     assert body["holding"]["gross_yield_pct"] == 2.36
     assert body["holding"]["carry_pct"] == -4.49
+    assert body["holding"]["income_needed_annual"] == pytest.approx(855_500, rel=0.005)
     y2021 = next(y for y in body["calendar_returns"] if y["year"] == 2021)
     assert y2021 == {"year": 2021, "nominal_pct": 32.5, "real_pct": 28.0}
     assert body["capsule"] is None and body["forecast"] is None

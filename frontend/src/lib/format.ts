@@ -34,3 +34,11 @@ export function monthYear(iso: string): string {
   const [y, m] = iso.split("-");
   return `${MONTHS[Number(m) - 1]} ${y}`;
 }
+
+const QUARTER_END = ["March", "June", "September", "December"];
+
+/** "June quarter 2026" from a quarter's start date (2026-04-01). */
+export function quarterLabel(isoStart: string): string {
+  const [y, m] = isoStart.split("-").map(Number);
+  return `${QUARTER_END[Math.floor((m - 1) / 3)]} quarter ${y}`;
+}

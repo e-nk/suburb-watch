@@ -290,6 +290,8 @@ export interface components {
             mortgage_rate_pct: number;
             /** Lender Margin Pp */
             lender_margin_pp: number;
+            /** Income Needed Annual */
+            income_needed_annual: number;
             /** Carry Pct */
             carry_pct: number | null;
         };

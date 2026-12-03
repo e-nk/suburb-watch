@@ -50,6 +50,7 @@ class Holding(Schema):
     cash_rate_pct: float
     mortgage_rate_pct: float
     lender_margin_pp: float
+    income_needed_annual: float
     carry_pct: float | None
 
 
