@@ -113,3 +113,11 @@ def test_timeline_units(loaded):
 def test_timeline_errors(bondi, loaded, q, code):
     name = "Bondi" if code != 404 else "Kambah"  # Kambah has no series fetched
     assert DjangoClient().get(f"/api/suburbs/{name}/timeline?{q}").status_code == code
+
+
+def test_suburb_list_flags_timelines(loaded):
+    body = DjangoClient().get("/api/suburbs").json()
+    flags = {s["name"]: s["has_timeline"] for s in body}
+    assert flags["Bondi"] is True
+    assert flags["Kambah"] is False  # seeded, but no series fetched
+    assert [s["name"] for s in body] == sorted(flags)

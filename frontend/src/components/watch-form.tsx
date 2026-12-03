@@ -78,7 +78,7 @@ export function WatchForm({ suburb }: { suburb: string }) {
           disabled={sending}
           className="h-11 rounded-control bg-accent px-5 font-medium text-white transition-opacity hover:opacity-90 disabled:opacity-60"
         >
-          {sending ? "Adding…" : `Watch ${suburb}`}
+          {sending ? "Adding…" : "Get the Monday email" }
         </button>
       </div>
       {state.kind === "error" && (

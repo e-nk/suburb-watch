@@ -3,13 +3,14 @@
 from datetime import date
 
 from django.db import transaction
+from django.db.models import Exists, OuterRef
 from django.shortcuts import get_object_or_404
 from ninja import NinjaAPI, Schema, Status
 from ninja.errors import HttpError
 from pydantic import EmailStr, Field
 
 from .digest_api import router as digest_router
-from .models import Commentary, PipelineRun, Snapshot, Subscriber, Suburb
+from .models import Commentary, PipelineRun, Snapshot, Subscriber, Suburb, SuburbSeries
 from .timeline_api import router as timeline_router
 
 api = NinjaAPI(
@@ -35,6 +36,8 @@ class SuburbOut(Schema):
     lat: float | None
     lng: float | None
     population: int | None
+    # True once refresh_series has stored a price history, so the suburb has a timeline page.
+    has_timeline: bool = False
 
 
 class CommentaryOut(Schema):
@@ -106,7 +109,8 @@ def _snapshot_out(s: Snapshot) -> SnapshotOut:
 # ---------- routes ----------
 @api.get("/suburbs", response=list[SuburbOut], tags=["suburbs"])
 def list_suburbs(request):
-    return Suburb.objects.all()
+    has_prices = SuburbSeries.objects.filter(suburb=OuterRef("pk"), metric="price")
+    return Suburb.objects.annotate(has_timeline=Exists(has_prices)).order_by("name")
 
 
 @api.get("/suburbs/{name}", response=SuburbDetailOut, tags=["suburbs"])

@@ -130,6 +130,11 @@ export interface components {
             lng: number | null;
             /** Population */
             population: number | null;
+            /**
+             * Has Timeline
+             * @default false
+             */
+            has_timeline: boolean;
         };
         /** Band */
         Band: {

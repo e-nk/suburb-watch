@@ -283,6 +283,11 @@
               }
             ],
             "title": "Population"
+          },
+          "has_timeline": {
+            "default": false,
+            "title": "Has Timeline",
+            "type": "boolean"
           }
         },
         "required": [
