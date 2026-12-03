@@ -124,6 +124,8 @@ export interface components {
             cash_rate_pct: number | null;
             /** Affordability Ratio */
             affordability_ratio: number | null;
+            /** Required Income Annual */
+            required_income_annual: number | null;
             /** @description Only present once a human has approved it */
             commentary?: components["schemas"]["CommentaryOut"] | null;
         };

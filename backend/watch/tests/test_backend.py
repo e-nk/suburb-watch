@@ -61,6 +61,7 @@ def test_pipeline_end_to_end(seeded, mb):
     assert snap.cash_rate_pct == 4.35
     assert snap.household_income_weekly == 2550.0
     assert snap.affordability_ratio == pytest.approx(1.94, abs=0.01)
+    assert snap.required_income_annual == pytest.approx(855_500, rel=0.005)
 
     seeded.refresh_from_db()
     assert seeded.postcode == "2280" and seeded.population == 6280

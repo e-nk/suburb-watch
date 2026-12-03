@@ -219,3 +219,19 @@ def test_parse_household_income_rejects_missing_brackets():
     rows = load("demographics_income.bondi.json")["data"][:2]  # shares sum to 0.546
     with pytest.raises(ValueError, match="sum to"):
         parse_household_income(rows)
+
+
+def test_required_income_bondi():
+    need = analysis.required_household_income(4_080_000, 4.35)
+    assert need == pytest.approx(855_500, rel=0.005)
+
+
+def test_required_income_is_consistent_with_affordability():
+    """At exactly the required income, the affordability ratio must be the stress line."""
+    need = analysis.required_household_income(1_000_000, 3.6)
+    ratio = analysis.affordability_ratio(
+        analysis.AffordabilityInputs(
+            price=1_000_000, household_income_weekly=need / 52, cash_rate_pct=3.6
+        )
+    )
+    assert ratio == pytest.approx(0.30)

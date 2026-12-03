@@ -95,6 +95,7 @@ def _save(run, suburb: Suburb, snap: SuburbSnapshot, settings: Settings, comment
             cash_rate_pct=snap.cash_rate_pct,
             household_income_weekly=snap.household_income_weekly,
             affordability_ratio=snap.affordability_ratio,
+            required_income_annual=snap.required_income_annual,
             errors=snap.errors,
             raw=snap.raw,
         ),

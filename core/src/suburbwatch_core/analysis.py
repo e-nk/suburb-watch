@@ -86,3 +86,17 @@ def rate_sensitivity(
 
 def project_price(price: float, annual_growth_pct: float, years: float = 1.0) -> float:
     return price * (1 + annual_growth_pct / 100) ** years
+
+
+def required_household_income(
+    price: float,
+    cash_rate_pct: float,
+    lender_margin_pp: float = 2.5,
+    deposit_share: float = 0.20,
+    years: int = 30,
+    stress_share: float = 0.30,
+) -> float:
+    """Annual household income at which repayments take exactly `stress_share` of income."""
+    loan = price * (1 - deposit_share)
+    monthly = monthly_repayment(loan, cash_rate_pct + lender_margin_pp, years)
+    return monthly * 12 / stress_share

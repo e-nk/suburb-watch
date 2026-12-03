@@ -27,6 +27,7 @@ class SuburbSnapshot(BaseModel):
     cash_rate_pct: float | None = None
     household_income_weekly: float | None = None
     affordability_ratio: float | None = None
+    required_income_annual: float | None = None
     errors: dict[str, str] = {}
     raw: dict[str, Any] = {}
 
@@ -52,6 +53,9 @@ class SuburbSnapshot(BaseModel):
             f["mortgage_rate_pct"] = round(self.cash_rate_pct + lender_margin_pp, 2)
         if self.affordability_ratio is not None:
             f["affordability_pct"] = round(self.affordability_ratio * 100, 1)
+        if self.required_income_annual is not None:
+            f["required_income_annual"] = round(self.required_income_annual)
+            f["stress_threshold_pct"] = 30.0
         if self.summary:
             for key in ("population", "dwellings"):
                 if isinstance(self.summary.get(key), int | float):
@@ -105,6 +109,11 @@ def collect(
                 lender_margin_pp=lender_margin_pp,
             )
         )
+    if snap.median_price_house and cash_rate_pct is not None:
+        snap.required_income_annual = analysis.required_household_income(
+            snap.median_price_house, cash_rate_pct, lender_margin_pp=lender_margin_pp
+        )
+
     return snap
 
 

@@ -64,6 +64,7 @@ class Snapshot(models.Model):
     cash_rate_pct = models.FloatField(null=True, blank=True)
     household_income_weekly = models.FloatField(null=True, blank=True)
     affordability_ratio = models.FloatField(null=True, blank=True)
+    required_income_annual = models.FloatField(null=True, blank=True)
 
     errors = models.JSONField(default=dict, blank=True)
     raw = models.JSONField(default=dict, blank=True)

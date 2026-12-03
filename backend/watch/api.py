@@ -46,6 +46,7 @@ class SnapshotOut(Schema):
     median_price_house: float | None
     cash_rate_pct: float | None
     affordability_ratio: float | None
+    required_income_annual: float | None
     commentary: CommentaryOut | None = Field(
         None, description="Only present once a human has approved it"
     )
@@ -91,6 +92,7 @@ def _snapshot_out(s: Snapshot) -> SnapshotOut:
         median_price_house=s.median_price_house,
         cash_rate_pct=s.cash_rate_pct,
         affordability_ratio=s.affordability_ratio,
+        required_income_annual=s.required_income_annual,
         commentary=(
             CommentaryOut(headline=approved.headline, body=approved.body, model=approved.model)
             if approved

@@ -60,6 +60,11 @@ def template_commentary(suburb: str, facts: Mapping[str, float]) -> tuple[str, s
             f"Repayments on a typical house take {facts['affordability_pct']}% of the "
             "median household income."
         )
+    if "required_income_annual" in facts:
+        parts.append(
+            f"To keep repayments at {facts['stress_threshold_pct']:.0f}% of income, a household "
+            f"would need about ${facts['required_income_annual']:,.0f} a year."
+        )
     if not parts:
         parts.append(f"No new market data for {suburb} this week.")
     return f"{suburb} this week", " ".join(parts)

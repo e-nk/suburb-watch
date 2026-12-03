@@ -306,6 +306,17 @@
             ],
             "title": "Affordability Ratio"
           },
+          "required_income_annual": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Required Income Annual"
+          },
           "commentary": {
             "anyOf": [
               {
@@ -324,7 +335,8 @@
           "unit_growth",
           "median_price_house",
           "cash_rate_pct",
-          "affordability_ratio"
+          "affordability_ratio",
+          "required_income_annual"
         ],
         "title": "SnapshotOut",
         "type": "object"
