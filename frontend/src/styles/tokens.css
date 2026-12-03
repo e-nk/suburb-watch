@@ -11,6 +11,7 @@
   --sw-bg: #f5f5f7; /* page. Derived: Apple's light grey */
   --sw-surface: #ffffff; /* panels */
   --sw-line: #e3e3e8; /* hairlines. Derived */
+  --sw-track: #e8e8ed; /* segmented-control track. Derived */
 
   /* text */
   --sw-ink: #0c0c0e; /* 17.9:1 on bg */

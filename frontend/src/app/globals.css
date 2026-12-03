@@ -7,6 +7,7 @@
   --color-bg: var(--sw-bg);
   --color-surface: var(--sw-surface);
   --color-line: var(--sw-line);
+  --color-track: var(--sw-track);
   --color-ink: var(--sw-ink);
   --color-ink-muted: var(--sw-ink-muted);
   --color-navy: var(--sw-navy);
