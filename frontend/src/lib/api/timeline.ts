@@ -5,6 +5,8 @@ export type Timeline = components["schemas"]["TimelineOut"];
 export type PropertyType = "house" | "unit";
 
 export class TimelineNotFound extends Error {}
+/** 422: a parameter the API rejected, e.g. a purchase month before the data starts. */
+export class TimelineInvalid extends Error {}
 
 /** Server-side fetch of one suburb's timeline. Fresh on every request (no cache). */
 export async function getTimeline(
@@ -20,6 +22,7 @@ export async function getTimeline(
   });
   const status = response.status;
   if (status === 404) throw new TimelineNotFound(name);
+  if (status === 422) throw new TimelineInvalid(JSON.stringify(error));
   if (error || !data) throw new Error(`Timeline request failed: ${status}`);
   return data;
 }

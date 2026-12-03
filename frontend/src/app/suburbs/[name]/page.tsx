@@ -3,7 +3,14 @@ import { Suspense } from "react";
 
 import { hrefWith, Segmented } from "@/components/segmented";
 import { TimelineChart } from "@/components/timeline-chart";
-import { getTimeline, type PropertyType, TimelineNotFound } from "@/lib/api/timeline";
+import { TimeCapsulePanel } from "@/components/time-capsule-panel";
+import {
+  getTimeline,
+  type PropertyType,
+  type Timeline,
+  TimelineInvalid,
+  TimelineNotFound,
+} from "@/lib/api/timeline";
 import type { View } from "@/lib/chart/timeline-data";
 import { money, monthYear, pct } from "@/lib/format";
 
@@ -13,8 +20,8 @@ type Props = {
 };
 
 /*
- * STEP 3: toggles. Houses/Units and Nominal/Real live in the URL, so every view has a link.
- * The draggable time capsule and the panels arrive in the next steps.
+ * STEP 4: the time capsule. Drag the marker (or use arrow keys); the month goes into ?bought=
+ * and the server recomputes the panel. Holding-today and year-by-year panels arrive next.
  */
 export default function SuburbPage(props: Props) {
   return (
@@ -38,12 +45,18 @@ async function SuburbContent({ params, searchParams }: Props) {
   const bought = one(sp.bought);
   const view: View = one(sp.view) === "real" ? "real" : "nominal";
 
-  let t;
+  // No month in the URL: default the time capsule to ten years ago, without writing it in.
+  const wanted = bought ?? `${new Date().getFullYear() - 10}-01`;
+  let t: Timeline;
+  let notice: string | null = null;
   try {
-    t = await getTimeline(name, { type, bought });
+    t = await getTimeline(name, { type, bought: wanted });
   } catch (e) {
     if (e instanceof TimelineNotFound) notFound();
-    throw e;
+    if (!(e instanceof TimelineInvalid)) throw e;
+    // The month is before this suburb's data starts. Show the timeline without a capsule.
+    t = await getTimeline(name, { type });
+    notice = bought ? `No data for ${bought}. Pick a month on the chart.` : null;
   }
 
   const last = t.nominal[t.nominal.length - 1];
@@ -86,8 +99,19 @@ async function SuburbContent({ params, searchParams }: Props) {
             ? "Median price in today's dollars, deflated by headline CPI. Shaded: periods of rising rates."
             : "Median price, month end. Shaded: periods of rising rates. Dashed: the next 12 months, forecast low to high."}
         </p>
-        <TimelineChart t={t} view={view} />
+        <TimelineChart t={t} view={view} bought={t.capsule?.bought ?? null} />
       </section>
+
+      <div className="grid gap-12 md:grid-cols-2">
+        <div className="border-t-2 border-ink pt-5">
+          {notice && <p className="mb-3 text-sm text-loss">{notice}</p>}
+          {t.capsule ? (
+            <TimeCapsulePanel c={t.capsule} type={type} view={view} />
+          ) : (
+            <p className="text-sm text-ink-muted">Click the chart to pick a purchase month.</p>
+          )}
+        </div>
+      </div>
     </article>
   );
 }
