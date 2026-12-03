@@ -7,9 +7,9 @@ import pytest
 from django.contrib.auth.models import User
 from django.core.management import call_command
 from django.test import Client as DjangoClient
+
 from suburbwatch_core.client import MicroburbsClient
 from suburbwatch_core.config import Settings
-
 from watch.models import Commentary, PipelineRun, Snapshot, Subscriber, Suburb
 from watch.pipeline import monday_of, run_pipeline
 

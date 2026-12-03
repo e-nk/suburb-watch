@@ -6,7 +6,6 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     initial = True
 
     dependencies = [
@@ -15,104 +14,215 @@ class Migration(migrations.Migration):
 
     operations = [
         migrations.CreateModel(
-            name='PipelineRun',
+            name="PipelineRun",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('started_at', models.DateTimeField(auto_now_add=True)),
-                ('finished_at', models.DateTimeField(blank=True, null=True)),
-                ('status', models.CharField(choices=[('running', 'Running'), ('succeeded', 'Succeeded'), ('partial', 'Partial'), ('failed', 'Failed')], default='running', max_length=12)),
-                ('total_cost_cents', models.DecimalField(decimal_places=4, default=0, max_digits=10)),
-                ('call_count', models.PositiveIntegerField(default=0)),
-                ('notes', models.TextField(blank=True)),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True, primary_key=True, serialize=False, verbose_name="ID"
+                    ),
+                ),
+                ("started_at", models.DateTimeField(auto_now_add=True)),
+                ("finished_at", models.DateTimeField(blank=True, null=True)),
+                (
+                    "status",
+                    models.CharField(
+                        choices=[
+                            ("running", "Running"),
+                            ("succeeded", "Succeeded"),
+                            ("partial", "Partial"),
+                            ("failed", "Failed"),
+                        ],
+                        default="running",
+                        max_length=12,
+                    ),
+                ),
+                (
+                    "total_cost_cents",
+                    models.DecimalField(decimal_places=4, default=0, max_digits=10),
+                ),
+                ("call_count", models.PositiveIntegerField(default=0)),
+                ("notes", models.TextField(blank=True)),
             ],
             options={
-                'ordering': ['-started_at'],
+                "ordering": ["-started_at"],
             },
         ),
         migrations.CreateModel(
-            name='Suburb',
+            name="Suburb",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('name', models.CharField(help_text='Exact official SAL name', max_length=120, unique=True)),
-                ('state_abbr', models.CharField(max_length=3)),
-                ('postcode', models.CharField(blank=True, max_length=4)),
-                ('lat', models.FloatField(blank=True, null=True)),
-                ('lng', models.FloatField(blank=True, null=True)),
-                ('population', models.PositiveIntegerField(blank=True, null=True)),
-                ('dwellings', models.PositiveIntegerField(blank=True, null=True)),
-                ('sample_gnaf_id', models.CharField(blank=True, max_length=32)),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True, primary_key=True, serialize=False, verbose_name="ID"
+                    ),
+                ),
+                (
+                    "name",
+                    models.CharField(
+                        help_text="Exact official SAL name", max_length=120, unique=True
+                    ),
+                ),
+                ("state_abbr", models.CharField(max_length=3)),
+                ("postcode", models.CharField(blank=True, max_length=4)),
+                ("lat", models.FloatField(blank=True, null=True)),
+                ("lng", models.FloatField(blank=True, null=True)),
+                ("population", models.PositiveIntegerField(blank=True, null=True)),
+                ("dwellings", models.PositiveIntegerField(blank=True, null=True)),
+                ("sample_gnaf_id", models.CharField(blank=True, max_length=32)),
             ],
             options={
-                'ordering': ['name'],
+                "ordering": ["name"],
             },
         ),
         migrations.CreateModel(
-            name='ApiCall',
+            name="ApiCall",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('path', models.CharField(max_length=300)),
-                ('status', models.PositiveSmallIntegerField()),
-                ('cost_cents', models.DecimalField(decimal_places=4, default=0, max_digits=8)),
-                ('elapsed_ms', models.PositiveIntegerField(default=0)),
-                ('run', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='calls', to='watch.pipelinerun')),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True, primary_key=True, serialize=False, verbose_name="ID"
+                    ),
+                ),
+                ("path", models.CharField(max_length=300)),
+                ("status", models.PositiveSmallIntegerField()),
+                ("cost_cents", models.DecimalField(decimal_places=4, default=0, max_digits=8)),
+                ("elapsed_ms", models.PositiveIntegerField(default=0)),
+                (
+                    "run",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name="calls",
+                        to="watch.pipelinerun",
+                    ),
+                ),
             ],
         ),
         migrations.CreateModel(
-            name='Snapshot',
+            name="Snapshot",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('week', models.DateField(help_text='Monday of the snapshot week')),
-                ('house_growth_low', models.FloatField(blank=True, null=True)),
-                ('house_growth_mid', models.FloatField(blank=True, null=True)),
-                ('house_growth_high', models.FloatField(blank=True, null=True)),
-                ('unit_growth_low', models.FloatField(blank=True, null=True)),
-                ('unit_growth_mid', models.FloatField(blank=True, null=True)),
-                ('unit_growth_high', models.FloatField(blank=True, null=True)),
-                ('median_price_house', models.FloatField(blank=True, null=True)),
-                ('cash_rate_pct', models.FloatField(blank=True, null=True)),
-                ('household_income_weekly', models.FloatField(blank=True, null=True)),
-                ('affordability_ratio', models.FloatField(blank=True, null=True)),
-                ('errors', models.JSONField(blank=True, default=dict)),
-                ('raw', models.JSONField(blank=True, default=dict)),
-                ('created_at', models.DateTimeField(auto_now_add=True)),
-                ('run', models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, to='watch.pipelinerun')),
-                ('suburb', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='snapshots', to='watch.suburb')),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True, primary_key=True, serialize=False, verbose_name="ID"
+                    ),
+                ),
+                ("week", models.DateField(help_text="Monday of the snapshot week")),
+                ("house_growth_low", models.FloatField(blank=True, null=True)),
+                ("house_growth_mid", models.FloatField(blank=True, null=True)),
+                ("house_growth_high", models.FloatField(blank=True, null=True)),
+                ("unit_growth_low", models.FloatField(blank=True, null=True)),
+                ("unit_growth_mid", models.FloatField(blank=True, null=True)),
+                ("unit_growth_high", models.FloatField(blank=True, null=True)),
+                ("median_price_house", models.FloatField(blank=True, null=True)),
+                ("cash_rate_pct", models.FloatField(blank=True, null=True)),
+                ("household_income_weekly", models.FloatField(blank=True, null=True)),
+                ("affordability_ratio", models.FloatField(blank=True, null=True)),
+                ("errors", models.JSONField(blank=True, default=dict)),
+                ("raw", models.JSONField(blank=True, default=dict)),
+                ("created_at", models.DateTimeField(auto_now_add=True)),
+                (
+                    "run",
+                    models.ForeignKey(
+                        blank=True,
+                        null=True,
+                        on_delete=django.db.models.deletion.SET_NULL,
+                        to="watch.pipelinerun",
+                    ),
+                ),
+                (
+                    "suburb",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name="snapshots",
+                        to="watch.suburb",
+                    ),
+                ),
             ],
             options={
-                'ordering': ['-week'],
+                "ordering": ["-week"],
             },
         ),
         migrations.CreateModel(
-            name='Commentary',
+            name="Commentary",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('headline', models.CharField(max_length=200)),
-                ('body', models.TextField()),
-                ('model', models.CharField(max_length=60)),
-                ('status', models.CharField(choices=[('draft', 'Draft (awaiting review)'), ('approved', 'Approved'), ('rejected', 'Rejected'), ('failed_check', 'Failed fact-check')], default='draft', max_length=14)),
-                ('factcheck', models.JSONField(default=dict)),
-                ('facts', models.JSONField(default=dict, help_text='The only numbers the model was given')),
-                ('reviewed_at', models.DateTimeField(blank=True, null=True)),
-                ('created_at', models.DateTimeField(auto_now_add=True)),
-                ('reviewed_by', models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, to=settings.AUTH_USER_MODEL)),
-                ('snapshot', models.OneToOneField(on_delete=django.db.models.deletion.CASCADE, related_name='commentary', to='watch.snapshot')),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True, primary_key=True, serialize=False, verbose_name="ID"
+                    ),
+                ),
+                ("headline", models.CharField(max_length=200)),
+                ("body", models.TextField()),
+                ("model", models.CharField(max_length=60)),
+                (
+                    "status",
+                    models.CharField(
+                        choices=[
+                            ("draft", "Draft (awaiting review)"),
+                            ("approved", "Approved"),
+                            ("rejected", "Rejected"),
+                            ("failed_check", "Failed fact-check"),
+                        ],
+                        default="draft",
+                        max_length=14,
+                    ),
+                ),
+                ("factcheck", models.JSONField(default=dict)),
+                (
+                    "facts",
+                    models.JSONField(
+                        default=dict, help_text="The only numbers the model was given"
+                    ),
+                ),
+                ("reviewed_at", models.DateTimeField(blank=True, null=True)),
+                ("created_at", models.DateTimeField(auto_now_add=True)),
+                (
+                    "reviewed_by",
+                    models.ForeignKey(
+                        blank=True,
+                        null=True,
+                        on_delete=django.db.models.deletion.SET_NULL,
+                        to=settings.AUTH_USER_MODEL,
+                    ),
+                ),
+                (
+                    "snapshot",
+                    models.OneToOneField(
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name="commentary",
+                        to="watch.snapshot",
+                    ),
+                ),
             ],
             options={
-                'verbose_name_plural': 'commentary',
+                "verbose_name_plural": "commentary",
             },
         ),
         migrations.CreateModel(
-            name='Subscriber',
+            name="Subscriber",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('email', models.EmailField(max_length=254, unique=True)),
-                ('created_at', models.DateTimeField(auto_now_add=True)),
-                ('klaviyo_synced_at', models.DateTimeField(blank=True, null=True)),
-                ('suburbs', models.ManyToManyField(blank=True, related_name='subscribers', to='watch.suburb')),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True, primary_key=True, serialize=False, verbose_name="ID"
+                    ),
+                ),
+                ("email", models.EmailField(max_length=254, unique=True)),
+                ("created_at", models.DateTimeField(auto_now_add=True)),
+                ("klaviyo_synced_at", models.DateTimeField(blank=True, null=True)),
+                (
+                    "suburbs",
+                    models.ManyToManyField(
+                        blank=True, related_name="subscribers", to="watch.suburb"
+                    ),
+                ),
             ],
         ),
         migrations.AddConstraint(
-            model_name='snapshot',
-            constraint=models.UniqueConstraint(fields=('suburb', 'week'), name='one_snapshot_per_week'),
+            model_name="snapshot",
+            constraint=models.UniqueConstraint(
+                fields=("suburb", "week"), name="one_snapshot_per_week"
+            ),
         ),
     ]

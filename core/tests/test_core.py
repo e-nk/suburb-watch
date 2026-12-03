@@ -1,13 +1,19 @@
 import json
-from pathlib import Path
 from datetime import date
+from pathlib import Path
 
 import httpx
 import pytest
+
 from suburbwatch_core import analysis, commentary, factcheck
 from suburbwatch_core.client import MicroburbsClient, MicroburbsError
 from suburbwatch_core.config import Settings
-from suburbwatch_core.parsing import ForecastBand, parse_cash_rate, parse_forecast, parse_median_prices
+from suburbwatch_core.parsing import (
+    ForecastBand,
+    parse_cash_rate,
+    parse_forecast,
+    parse_median_prices,
+)
 from suburbwatch_core.snapshot import collect
 
 FIXTURES = Path(__file__).parent / "fixtures"

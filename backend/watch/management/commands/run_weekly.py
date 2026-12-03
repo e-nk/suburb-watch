@@ -1,7 +1,7 @@
 from django.core.management.base import BaseCommand, CommandError
+
 from suburbwatch_core.client import MicroburbsClient
 from suburbwatch_core.config import get_settings
-
 from watch.models import Suburb
 from watch.pipeline import run_pipeline
 

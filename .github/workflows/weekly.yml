@@ -1,0 +1,24 @@
+name: Weekly pipeline
+
+on:
+  schedule:
+    # Mondays 05:17 Sydney time (AEDT = UTC+11). Off the hour to dodge cron congestion.
+    - cron: "17 18 * * 0"
+  workflow_dispatch:
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      DJANGO_SECRET_KEY: ${{ secrets.DJANGO_SECRET_KEY }}
+      DJANGO_DEBUG: "false"
+      MICROBURBS_API_KEY: ${{ secrets.MICROBURBS_API_KEY || 'test' }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --frozen --no-dev
+      - run: cd backend && uv run python manage.py migrate --noinput
+      - run: cd backend && uv run python manage.py run_weekly

@@ -1,6 +1,6 @@
 from django.core.management.base import BaseCommand
-from suburbwatch_core.sandbox import SANDBOX_SUBURBS
 
+from suburbwatch_core.sandbox import SANDBOX_SUBURBS
 from watch.models import Suburb
 
 
