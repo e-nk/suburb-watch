@@ -27,10 +27,10 @@ export function signedPct(value: number, digits = 1): string {
   return value > 0 ? `+${s}%` : `${s.replace("-", MINUS)}%`;
 }
 
-/** Mar 2022 */
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** Mar 2022. Fixed three-letter months: en-AU would give "July" and "Sept", which misalign. */
 export function monthYear(iso: string): string {
-  return new Date(`${iso}T00:00:00`).toLocaleDateString("en-AU", {
-    month: "short",
-    year: "numeric",
-  });
+  const [y, m] = iso.split("-");
+  return `${MONTHS[Number(m) - 1]} ${y}`;
 }

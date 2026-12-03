@@ -1,8 +1,10 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
+import { TimelineChart } from "@/components/timeline-chart";
 import { getTimeline, type PropertyType, TimelineNotFound } from "@/lib/api/timeline";
-import { money, monthYear, pct, signedPct } from "@/lib/format";
+import type { View } from "@/lib/chart/timeline-data";
+import { money, monthYear, pct } from "@/lib/format";
 
 type Props = {
   params: Promise<{ name: string }>;
@@ -10,8 +12,8 @@ type Props = {
 };
 
 /*
- * STEP 1: route + data. The page proves the typed fetch works and shows the key figures.
- * The chart, toggles and panels arrive in the next steps.
+ * STEP 2: the chart. Try ?type=unit, ?view=real and ?bought=2015-01.
+ * Toggles, the draggable time capsule and the panels arrive in the next steps.
  */
 export default function SuburbPage(props: Props) {
   return (
@@ -33,6 +35,7 @@ async function SuburbContent({ params, searchParams }: Props) {
   const name = decodeURIComponent(raw);
   const type: PropertyType = one(sp.type) === "unit" ? "unit" : "house";
   const bought = one(sp.bought);
+  const view: View = one(sp.view) === "real" ? "real" : "nominal";
 
   let t;
   try {
@@ -54,30 +57,13 @@ async function SuburbContent({ params, searchParams }: Props) {
         </p>
       </header>
 
-      <section className="rounded-panel border border-line bg-surface p-8">
-        <h2 className="mb-4 text-sm font-medium text-ink-muted">Data check</h2>
-        <dl className="tabular grid grid-cols-2 gap-x-12 gap-y-3 font-mono text-sm">
-          <dt>Monthly points</dt>
-          <dd className="text-right">{t.nominal.length}</dd>
-          <dt>RBA decisions in range</dt>
-          <dd className="text-right">{t.cash_rate.length}</dd>
-          <dt>Worst fall, real</dt>
-          <dd className="text-right text-loss">{signedPct(t.drawdown_real.max_drawdown_pct)}</dd>
-          <dt>Recovered after inflation</dt>
-          <dd className="text-right">
-            {t.drawdown_real.recovered_date ? monthYear(t.drawdown_real.recovered_date) : "Not yet"}
-          </dd>
-          <dt>Carry</dt>
-          <dd className="text-right">
-            {t.holding.carry_pct === null ? "No rent data" : signedPct(t.holding.carry_pct, 2)}
-          </dd>
-          {t.capsule && (
-            <>
-              <dt>Bought {monthYear(t.capsule.bought)}, real return</dt>
-              <dd className="text-right">{pct(t.capsule.cagr_real_pct)} a year</dd>
-            </>
-          )}
-        </dl>
+      <section className="rounded-panel border border-line bg-surface p-6 md:p-8">
+        <p className="mb-4 text-sm text-ink-muted">
+          {view === "real"
+            ? "Median price in today's dollars, deflated by headline CPI. Shaded: periods of rising rates."
+            : "Median price, month end. Shaded: periods of rising rates. Dashed: the next 12 months, forecast low to high."}
+        </p>
+        <TimelineChart t={t} view={view} />
       </section>
     </article>
   );
