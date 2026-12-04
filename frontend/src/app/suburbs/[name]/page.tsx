@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { io } from "next/cache";
 import { notFound } from "next/navigation";
 import { type ReactNode, Suspense } from "react";
@@ -24,6 +25,7 @@ import {
 import { audienceFrom, COPY, leadLine, type Panel } from "@/lib/audience";
 import type { View } from "@/lib/chart/timeline-data";
 import { money, monthYear, pct } from "@/lib/format";
+import { OPEN_GRAPH_BASE } from "@/lib/site";
 
 /** Page width container. The email band runs full width outside it. */
 const WRAP = "mx-auto w-full max-w-[1200px] px-6";
@@ -32,6 +34,19 @@ type Props = {
   params: Promise<{ name: string }>;
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 };
+
+/** Tab and share title per suburb. Uses only the URL, so it never waits on the API. */
+export async function generateMetadata({
+  params,
+}: Pick<Props, "params">): Promise<Metadata> {
+  const name = decodeURIComponent((await params).name);
+  const description = `${name}: prices since 2012 against interest rates, the 12-month forecast, and what it takes to buy.`;
+  return {
+    title: name,
+    description,
+    openGraph: { ...OPEN_GRAPH_BASE, description },
+  };
+}
 
 /*
  * One suburb, told for one audience. The data is the same for everyone; ?for= decides the
