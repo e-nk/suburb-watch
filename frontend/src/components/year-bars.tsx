@@ -45,7 +45,7 @@ export function YearBars({ t, view }: { t: Timeline; view: View }) {
           const cx = i * col + col / 2;
           const up = r.v >= 0;
           const barH = Math.abs(r.v) * scale;
-          const color = up ? "var(--sw-navy)" : "var(--sw-loss)";
+          const color = up ? "var(--sw-accent)" : "var(--sw-loss)";
           return (
             <g key={r.year}>
               <rect x={cx - bw / 2} y={up ? zero - barH : zero + 1} width={bw} height={Math.max(1, barH)} fill={color} />
@@ -94,7 +94,7 @@ function PhoneRows({ rows, thisYear }: { rows: { year: number; v: number }[]; th
             <span className="relative h-3">
               <span className="absolute inset-y-[-3px] w-px bg-ink" style={{ left: `${zero}%` }} />
               <span
-                className={`absolute inset-y-0 ${up ? "bg-navy" : "bg-loss"}`}
+                className={`absolute inset-y-0 ${up ? "bg-accent" : "bg-loss"}`}
                 style={{ left: `${up ? zero : zero - width}%`, width: `${Math.max(width, 0.5)}%` }}
               />
             </span>

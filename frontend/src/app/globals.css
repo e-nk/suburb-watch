@@ -10,7 +10,7 @@
   --color-track: var(--sw-track);
   --color-ink: var(--sw-ink);
   --color-ink-muted: var(--sw-ink-muted);
-  --color-navy: var(--sw-navy);
+  --color-ink-soft: var(--sw-ink-soft);  --color-navy: var(--sw-navy);
   --color-accent: var(--sw-accent);
   --color-tint-indigo: var(--sw-tint-indigo);
   --color-tint-blue: var(--sw-tint-blue);

@@ -21,7 +21,7 @@ export function SiteHeader() {
 
 export function SiteFooter() {
   return (
-    <footer className="mx-auto mt-24 w-full max-w-[1200px] border-t border-line px-6 py-8 text-xs leading-relaxed text-ink-muted">
+    <footer className="mx-auto mt-16 w-full max-w-[1200px] border-t border-line px-6 py-8 text-xs leading-relaxed text-ink-muted">
       <p>
         Suburb Watch. Price, rent and forecast data by Microburbs, updated weekly. Inflation from
         the ABS consumer price index. Cash rate from the RBA.

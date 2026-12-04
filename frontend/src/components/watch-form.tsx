@@ -70,7 +70,7 @@ export function WatchForm({ suburb }: { suburb: string }) {
     return (
       <div role="status" className="space-y-2">
         <p className="text-lg font-medium">{title}</p>
-        <p className="text-sm leading-relaxed text-ink-muted">
+        <p className="text-sm leading-relaxed text-ink-soft">
           {body} Every email has a one-click unsubscribe.
         </p>
       </div>

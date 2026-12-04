@@ -23,6 +23,9 @@ import { audienceFrom, COPY, leadLine, type Panel } from "@/lib/audience";
 import type { View } from "@/lib/chart/timeline-data";
 import { money, monthYear, pct } from "@/lib/format";
 
+/** Page width container. The email band runs full width outside it. */
+const WRAP = "mx-auto w-full max-w-[1200px] px-6";
+
 type Props = {
   params: Promise<{ name: string }>;
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
@@ -35,8 +38,10 @@ type Props = {
  */
 export default function SuburbPage(props: Props) {
   return (
-    <main className="mx-auto w-full max-w-[1200px] px-6 pt-8 pb-16">
-      <Suspense fallback={<p className="text-ink-muted">Loading suburb…</p>}>
+    <main className="w-full pt-8 pb-16">
+      <Suspense
+        fallback={<p className={`${WRAP} text-ink-muted`}>Loading suburb…</p>}
+      >
         <SuburbContent {...props} />
       </Suspense>
     </main>
@@ -69,13 +74,20 @@ async function SuburbContent({ params, searchParams }: Props) {
     if (!(e instanceof TimelineInvalid)) throw e;
     // The month is before this suburb's data starts. Show the timeline without a capsule.
     t = await getTimeline(name, { type });
-    notice = bought ? `No data for ${bought}. Pick a month on the chart.` : null;
+    notice = bought
+      ? `No data for ${bought}. Pick a month on the chart.`
+      : null;
   }
   const suburbs = await getTimelineSuburbs().catch(() => [t.suburb]);
 
   const last = t.nominal[t.nominal.length - 1];
   // Defaults (buy, house, sale prices) stay out of the URL, so the plain link stays clean.
-  const current = { for: one(sp.for), type: one(sp.type), view: one(sp.view), bought };
+  const current = {
+    for: one(sp.for),
+    type: one(sp.type),
+    view: one(sp.view),
+    bought,
+  };
   const link = (patch: Record<string, string | null>) =>
     hrefWith(`/suburbs/${encodeURIComponent(name)}`, current, patch);
 
@@ -86,9 +98,16 @@ async function SuburbContent({ params, searchParams }: Props) {
       <>
         {notice && <p className="mb-3 text-sm text-loss">{notice}</p>}
         {t.capsule ? (
-          <TimeCapsulePanel c={t.capsule} type={type} view={view} owns={COPY[audience].owns} />
+          <TimeCapsulePanel
+            c={t.capsule}
+            type={type}
+            view={view}
+            owns={COPY[audience].owns}
+          />
         ) : (
-          <p className="text-sm text-ink-muted">Tap the chart to pick a purchase month.</p>
+          <p className="text-sm text-ink-muted">
+            Tap the chart to pick a purchase month.
+          </p>
         )}
       </>
     ),
@@ -96,50 +115,83 @@ async function SuburbContent({ params, searchParams }: Props) {
   };
 
   return (
-    <article className="space-y-14">
-      <header className="space-y-6">
-        <LookingTo audience={audience} suburb={t.suburb} suburbs={suburbs} mode="suburb" size="compact" />
-        <div className="space-y-4">
-          <h1 className="text-5xl font-semibold tracking-tight sm:text-6xl">{t.suburb}</h1>
-          <p className="max-w-3xl text-xl leading-relaxed text-balance">{leadLine(audience, t)}</p>
-          <p className="tabular font-mono text-sm text-ink-muted">
-            {type === "house" ? "Houses" : "Units"} {money(last.value)} · ×{t.growth.multiple} since{" "}
-            {monthYear(t.nominal[0].date)} · {pct(t.growth.cagr_nominal_pct, 1)} a year,{" "}
-            {pct(t.growth.cagr_real_pct, 1)} after inflation
+    <>
+      <article className={`${WRAP} space-y-14`}>
+        <header className="space-y-6">
+          <LookingTo
+            audience={audience}
+            suburb={t.suburb}
+            suburbs={suburbs}
+            mode="suburb"
+            size="compact"
+          />
+          <div className="space-y-4">
+            <h1 className="text-5xl font-semibold tracking-tight sm:text-6xl">
+              {t.suburb}
+            </h1>
+            <p className="max-w-3xl text-xl leading-relaxed text-balance">
+              {leadLine(audience, t)}
+            </p>
+            <p className="tabular font-mono text-sm text-ink-muted">
+              {type === "house" ? "Houses" : "Units"} {money(last.value)} · ×
+              {t.growth.multiple} since {monthYear(t.nominal[0].date)} ·{" "}
+              {pct(t.growth.cagr_nominal_pct, 1)} a year,{" "}
+              {pct(t.growth.cagr_real_pct, 1)} after inflation
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <Segmented
+              label="Property type"
+              options={[
+                {
+                  label: "Houses",
+                  href: link({ type: null }),
+                  selected: type === "house",
+                },
+                {
+                  label: "Units",
+                  href: link({ type: "unit" }),
+                  selected: type === "unit",
+                },
+              ]}
+            />
+            <Segmented
+              label="Prices"
+              options={[
+                {
+                  label: "Sale prices",
+                  href: link({ view: null }),
+                  selected: view === "nominal",
+                },
+                {
+                  label: "After inflation",
+                  href: link({ view: "real" }),
+                  selected: view === "real",
+                },
+              ]}
+            />
+          </div>
+        </header>
+
+        {/* Editorial: the chart sits on the page under a rule, no box. */}
+        <section className="border-t border-line pt-6">
+          <p className="mb-4 text-sm text-ink-muted">
+            {view === "real"
+              ? "Median price in today's dollars, so inflation is taken out. Shaded: periods when rates were rising."
+              : "Median sale price each month. Shaded: periods when rates were rising. Dashed: the next 12 months, forecast low to high."}
           </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <Segmented
-            label="Property type"
-            options={[
-              { label: "Houses", href: link({ type: null }), selected: type === "house" },
-              { label: "Units", href: link({ type: "unit" }), selected: type === "unit" },
-            ]}
-          />
-          <Segmented
-            label="Prices"
-            options={[
-              { label: "Sale prices", href: link({ view: null }), selected: view === "nominal" },
-              { label: "After inflation", href: link({ view: "real" }), selected: view === "real" },
-            ]}
-          />
-        </div>
-      </header>
+          <TimelineChart t={t} view={view} bought={t.capsule?.bought ?? null} />
+        </section>
 
-      <section className="-mx-6 border-y border-line bg-surface px-4 py-6 sm:mx-0 sm:rounded-panel sm:border sm:p-6 md:p-8">
-        <p className="mb-4 text-sm text-ink-muted">
-          {view === "real"
-            ? "Median price in today's dollars, so inflation is taken out. Shaded: periods when rates were rising."
-            : "Median sale price each month. Shaded: periods when rates were rising. Dashed: the next 12 months, forecast low to high."}
-        </p>
-        <TimelineChart t={t} view={view} bought={t.capsule?.bought ?? null} />
-      </section>
-
-      <Panels order={COPY[audience].order} panels={panels} />
-
-      <WatchPanel suburb={t.suburb} forClients={audience === "advise"} />
-      <MethodNote t={t} />
-    </article>
+        <Panels order={COPY[audience].order} panels={panels} />
+      </article>
+      <div className="mt-16">
+        <WatchPanel suburb={t.suburb} forClients={audience === "advise"} />
+      </div>
+      <div className={`${WRAP} mt-12`}>
+        <MethodNote t={t} />
+      </div>
+    </>
   );
 }
 
@@ -147,11 +199,18 @@ async function SuburbContent({ params, searchParams }: Props) {
  * Panels in the audience's order. Year-by-year is wide and gets its own row; the others sit
  * two to a row on desktop, stacked on phones.
  */
-function Panels({ order, panels }: { order: Panel[]; panels: Record<Panel, ReactNode> }) {
+function Panels({
+  order,
+  panels,
+}: {
+  order: Panel[];
+  panels: Record<Panel, ReactNode>;
+}) {
   const rows: Panel[][] = [];
   for (const p of order) {
     const row = rows[rows.length - 1];
-    if (p === "years" || !row || row.length === 2 || row[0] === "years") rows.push([p]);
+    if (p === "years" || !row || row.length === 2 || row[0] === "years")
+      rows.push([p]);
     else row.push(p);
   }
   return (
