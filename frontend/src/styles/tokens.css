@@ -31,8 +31,10 @@
   --sw-tint-sky: #c6ddff;
   --sw-tint-aqua: #d0f9fc;
 
-  /* returns. Darker forms of the palette's #28C840 / #FF5F57, which fail on light */
-  --sw-gain: #127a2c; /* 5.0:1 */
+  /* returns. Rises are blue, not green: blue against red stays distinct for colour-blind
+     readers. Same blue as the accent, so blue numbers stay plain text, never underlined.
+     Loss is a darker form of the palette's #FF5F57, which fails on white. */
+  --sw-gain: #4e4cff; /* 5.5:1 */
   --sw-loss: #b8352b; /* 5.4:1 */
 
   /* type */

@@ -36,7 +36,7 @@ def signed(v, digits=1):
 
 @register.filter
 def tone(v):
-    """Colour for a change: green up, red down, ink flat or missing."""
+    """Colour for a change: blue up, red down, ink flat or missing. Matches the site."""
     if v is None or float(v) == 0:
         return "#0c0c0e"
-    return "#127a2c" if float(v) > 0 else "#b8352b"
+    return "#4e4cff" if float(v) > 0 else "#b8352b"
