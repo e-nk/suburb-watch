@@ -4,7 +4,7 @@ on:
   schedule:
     # Mondays 05:17 Sydney time (AEDT = UTC+11). Off the hour to dodge cron congestion.
     - cron: "17 18 * * 0"
-  workflow_dispatch:
+  workflow_dispatch: # "Run workflow" button: use it once after the first deploy to load data
 
 jobs:
   run:
@@ -16,9 +16,18 @@ jobs:
       DJANGO_DEBUG: "false"
       MICROBURBS_API_KEY: ${{ secrets.MICROBURBS_API_KEY || 'test' }}
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      EMAIL_HOST: ${{ secrets.EMAIL_HOST }}
+      EMAIL_HOST_USER: ${{ secrets.EMAIL_HOST_USER }}
+      EMAIL_HOST_PASSWORD: ${{ secrets.EMAIL_HOST_PASSWORD }}
+      DEFAULT_FROM_EMAIL: ${{ secrets.DEFAULT_FROM_EMAIL }}
+      SITE_URL: ${{ secrets.SITE_URL }}
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
       - run: uv sync --frozen --no-dev
       - run: cd backend && uv run python manage.py migrate --noinput
+      # Idempotent: adds any missing sandbox suburbs, so the first manual run also bootstraps.
+      - run: cd backend && uv run python manage.py seed_sandbox
       - run: cd backend && uv run python manage.py run_weekly
+      - run: cd backend && uv run python manage.py refresh_series
+      - run: cd backend && uv run python manage.py send_digest

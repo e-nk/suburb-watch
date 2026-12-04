@@ -72,6 +72,9 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "config.wsgi.application"
 
+# Never in production: a host's disk is wiped on redeploy, and subscribers would go with it.
+if not DEBUG and not os.environ.get("DATABASE_URL"):
+    raise RuntimeError("Set DATABASE_URL in production")
 # Postgres via DATABASE_URL; falls back to SQLite so tests and first runs need nothing.
 DATABASES = {
     "default": dj_database_url.config(
@@ -128,7 +131,11 @@ if os.environ.get("EMAIL_HOST"):
     }
 else:
     MAILERS = {"default": {"BACKEND": "django.core.mail.backends.console.EmailBackend"}}
+# True only when a real mail server is configured. The console mailer "succeeds" without
+# delivering anything, so the site must not tell anyone to check their inbox.
+EMAIL_DELIVERS = bool(os.environ.get("EMAIL_HOST"))
 DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "Suburb Watch <digest@localhost>")
+
 
 # Public address of the Next.js site, for links inside emails.
 SITE_URL = os.environ.get("SITE_URL", "http://localhost:3000").rstrip("/")

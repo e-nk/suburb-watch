@@ -1,10 +1,13 @@
 import Link from "next/link";
 
-/** Wordmark and the one action every page offers. The SVG logo replaces the wordmark later. */
+import { Mark } from "./logo";
+
+/** Mark, wordmark and the one action every page offers. */
 export function SiteHeader() {
   return (
     <header className="mx-auto flex w-full max-w-[1200px] items-center justify-between px-6 py-5">
-      <Link href="/" className="text-[17px] font-semibold tracking-tight">
+      <Link href="/" className="flex items-center gap-2 text-[17px] font-semibold tracking-tight">
+        <Mark size={26} />
         Suburb Watch
       </Link>
       <nav aria-label="Main" className="flex items-center gap-6 text-sm">

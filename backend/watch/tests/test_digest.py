@@ -119,7 +119,8 @@ def _subscribe(email, suburbs):
     )
 
 
-def test_new_subscriber_gets_first_email_now(watcher):
+def test_new_subscriber_gets_first_email_now(watcher, settings):
+    settings.EMAIL_DELIVERS = True  # as with Resend configured
     mail.outbox.clear()
     r = _subscribe("new@example.com", ["Bondi"])
     assert r.status_code == 201
@@ -158,3 +159,9 @@ def test_mail_failure_keeps_the_subscription(watcher, monkeypatch):
     r = _subscribe("later@example.com", ["Bondi"])
     assert r.status_code == 201 and r.json()["email_sent"] is False
     assert Subscriber.objects.filter(email="later@example.com").exists()
+
+
+def test_no_inbox_claim_without_a_mail_server(watcher, settings):
+    settings.EMAIL_DELIVERS = False  # console mailer: printed, not delivered
+    r = _subscribe("dev@example.com", ["Bondi"])
+    assert r.status_code == 201 and r.json()["email_sent"] is False

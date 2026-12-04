@@ -1,0 +1,16 @@
+# Keep the image small and free of secrets: only core/ and backend/ code goes in.
+.git
+.github
+.venv
+**/.venv
+**/__pycache__
+**/*.pyc
+.pytest_cache
+.ruff_cache
+.env
+**/.env
+data
+notebooks
+frontend
+backend/staticfiles
+backend/db.sqlite3

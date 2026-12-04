@@ -183,4 +183,4 @@ def send_welcome(sub: Subscriber, added: list[str], first: bool) -> bool:
     except Exception:
         log.exception("Welcome email to %s failed", sub.email)
         return False
-    return True
+    return settings.EMAIL_DELIVERS
