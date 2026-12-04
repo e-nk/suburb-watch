@@ -5,6 +5,7 @@ from datetime import date
 import pytest
 from django.core import mail
 from django.core.management import call_command
+from django.core.management.base import CommandError
 from django.test import Client as DjangoClient
 
 from watch.digest import build_digest, render_digest, unsubscribe_token
@@ -165,3 +166,18 @@ def test_no_inbox_claim_without_a_mail_server(watcher, settings):
     settings.EMAIL_DELIVERS = False  # console mailer: printed, not delivered
     r = _subscribe("dev@example.com", ["Bondi"])
     assert r.status_code == 201 and r.json()["email_sent"] is False
+
+
+def test_one_failed_send_does_not_stop_the_rest(watcher, monkeypatch):
+    Subscriber.objects.create(email="second@example.com").suburbs.add(watcher.suburbs.first())
+    calls = []
+
+    def flaky(subject, text, sender, to, html_message):
+        calls.append(to[0])
+        if to[0] == "enock@example.com":
+            raise RuntimeError("bounced")
+
+    monkeypatch.setattr("watch.management.commands.send_digest.send_mail", flaky)
+    with pytest.raises(CommandError, match="1 digest"):
+        call_command("send_digest")
+    assert sorted(calls) == ["enock@example.com", "second@example.com"]  # both attempted

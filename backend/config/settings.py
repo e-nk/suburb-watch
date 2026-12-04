@@ -113,10 +113,18 @@ if not DEBUG:
 
 
 # ---- Email (weekly digest) ----
-# Django 6.1 replaces the EMAIL_* settings with MAILERS.
-# No EMAIL_HOST: the digest prints to the terminal (local dev).
-# EMAIL_HOST set: real SMTP through your provider (Resend, Postmark, SES...).
-if os.environ.get("EMAIL_HOST"):
+# Django 6.1 replaces the EMAIL_* settings with MAILERS. Three ways to send, first match wins:
+#   RESEND_API_KEY set: Resend's HTTPS API (production: Railway blocks SMTP ports on our plan).
+#   EMAIL_HOST set:     plain SMTP, for any other provider or host.
+#   neither:            print to the terminal (local dev).
+if os.environ.get("RESEND_API_KEY"):
+    MAILERS = {
+        "default": {
+            "BACKEND": "watch.mail.ResendBackend",
+            "OPTIONS": {"api_key": os.environ["RESEND_API_KEY"]},
+        }
+    }
+elif os.environ.get("EMAIL_HOST"):
     MAILERS = {
         "default": {
             "BACKEND": "django.core.mail.backends.smtp.EmailBackend",
@@ -126,14 +134,16 @@ if os.environ.get("EMAIL_HOST"):
                 "username": os.environ.get("EMAIL_HOST_USER", ""),
                 "password": os.environ.get("EMAIL_HOST_PASSWORD", ""),
                 "use_tls": env_bool("EMAIL_USE_TLS", True),
+                "timeout": 10,
             },
         }
     }
 else:
     MAILERS = {"default": {"BACKEND": "django.core.mail.backends.console.EmailBackend"}}
-# True only when a real mail server is configured. The console mailer "succeeds" without
+
+# True only when a real mail service is configured. The console mailer "succeeds" without
 # delivering anything, so the site must not tell anyone to check their inbox.
-EMAIL_DELIVERS = bool(os.environ.get("EMAIL_HOST"))
+EMAIL_DELIVERS = bool(os.environ.get("RESEND_API_KEY") or os.environ.get("EMAIL_HOST"))
 DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "Suburb Watch <digest@localhost>")
 
 

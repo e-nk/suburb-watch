@@ -16,9 +16,7 @@ jobs:
       DJANGO_DEBUG: "false"
       MICROBURBS_API_KEY: ${{ secrets.MICROBURBS_API_KEY || 'test' }}
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-      EMAIL_HOST: ${{ secrets.EMAIL_HOST }}
-      EMAIL_HOST_USER: ${{ secrets.EMAIL_HOST_USER }}
-      EMAIL_HOST_PASSWORD: ${{ secrets.EMAIL_HOST_PASSWORD }}
+      RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
       DEFAULT_FROM_EMAIL: ${{ secrets.DEFAULT_FROM_EMAIL }}
       SITE_URL: ${{ secrets.SITE_URL }}
     steps:
