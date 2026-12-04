@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { LinkLabel } from "./link-pending";
+
 export type SegmentOption = { label: string; href: string; selected: boolean };
 
 /**
@@ -23,7 +25,7 @@ export function Segmented({ label, options }: { label: string; options: SegmentO
               : "text-ink-muted hover:text-ink")
           }
         >
-          {o.label}
+          <LinkLabel>{o.label}</LinkLabel>
         </Link>
       ))}
     </nav>

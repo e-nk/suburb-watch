@@ -5,8 +5,10 @@ import { type ReactNode, Suspense } from "react";
 import { AffordPanel } from "@/components/afford-panel";
 import { LookingTo } from "@/components/looking-to";
 import { MethodNote } from "@/components/method-note";
+import { PendingRegion } from "@/components/pending";
 import { RentPanel } from "@/components/rent-panel";
 import { hrefWith, Segmented } from "@/components/segmented";
+import { SuburbSkeleton } from "@/components/skeleton";
 import { TimeCapsulePanel } from "@/components/time-capsule-panel";
 import { TimelineChart } from "@/components/timeline-chart";
 import { WatchPanel } from "@/components/watch-panel";
@@ -39,10 +41,10 @@ type Props = {
 export default function SuburbPage(props: Props) {
   return (
     <main className="w-full pt-8 pb-16">
-      <Suspense
-        fallback={<p className={`${WRAP} text-ink-muted`}>Loading suburb…</p>}
-      >
-        <SuburbContent {...props} />
+      <Suspense fallback={<SuburbSkeleton />}>
+        <PendingRegion>
+          <SuburbContent {...props} />
+        </PendingRegion>
       </Suspense>
     </main>
   );

@@ -8,7 +8,8 @@ import type { components, paths } from "./schema";
  * Change a Django schema, regenerate, and TypeScript flags every broken call site.
  */
 export const api = createClient<paths>({
-    baseUrl: process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000",
+  // Trailing slashes trimmed: "https://x.app/" + "/api/..." would become "//api/...".
+  baseUrl: (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000").replace(/\/+$/, ""),
 });
 
 export type Suburb = components["schemas"]["SuburbOut"];

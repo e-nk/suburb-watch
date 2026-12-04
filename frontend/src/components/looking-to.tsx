@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { useTransition } from "react";
+import { useOptimistic } from "react";
 
 import {
   AUDIENCES,
@@ -9,6 +9,8 @@ import {
   COPY,
   DEFAULT_AUDIENCE,
 } from "@/lib/audience";
+
+import { usePendingNavigation } from "./pending";
 
 type Props = {
   audience: Audience;
@@ -36,7 +38,10 @@ export function LookingTo({
 }: Props) {
   const router = useRouter();
   const search = useSearchParams();
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = usePendingNavigation();
+  // Show the visitor's pick at once. Without this the select snaps back to the server's
+  // last answer until the new page arrives.
+  const [shown, setShown] = useOptimistic({ audience, suburb });
 
   function go(nextAudience: Audience, nextSuburb: string) {
     const q = new URLSearchParams(search.toString());
@@ -53,9 +58,10 @@ export function LookingTo({
       path = `/suburbs/${encodeURIComponent(nextSuburb)}`;
     }
     const qs = q.toString();
-    startTransition(() =>
-      router.replace(qs ? `${path}?${qs}` : path, { scroll: false }),
-    );
+    startTransition(() => {
+      setShown({ audience: nextAudience, suburb: nextSuburb });
+      router.replace(qs ? `${path}?${qs}` : path, { scroll: false });
+    });
   }
 
   const hero = size === "hero";
@@ -92,7 +98,7 @@ export function LookingTo({
         </label>
         <select
           id={`for-${size}`}
-          value={audience}
+          value={shown.audience}
           onChange={(e) => go(e.target.value as Audience, suburb)}
           className={select}
         >
@@ -112,7 +118,7 @@ export function LookingTo({
           </label>
           <select
             id={`suburb-${size}`}
-            value={suburb}
+            value={shown.suburb}
             onChange={(e) => go(audience, e.target.value)}
             className={select}
           >

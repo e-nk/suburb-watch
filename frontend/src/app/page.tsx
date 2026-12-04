@@ -3,6 +3,8 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { LookingTo } from "@/components/looking-to";
+import { PendingRegion } from "@/components/pending";
+import { HomeSkeleton } from "@/components/skeleton";
 import { TimelineChart } from "@/components/timeline-chart";
 import { WatchPanel } from "@/components/watch-panel";
 import { getTimelineSuburbs, homeSuburb } from "@/lib/api/suburbs";
@@ -45,10 +47,10 @@ type Props = {
 export default function Home(props: Props) {
   return (
     <main className="w-full pb-8">
-      <Suspense
-        fallback={<p className={`${WRAP} pt-16 text-ink-muted`}>Loading…</p>}
-      >
-        <HomeContent {...props} />
+      <Suspense fallback={<HomeSkeleton />}>
+        <PendingRegion>
+          <HomeContent {...props} />
+        </PendingRegion>
       </Suspense>
     </main>
   );
