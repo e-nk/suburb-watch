@@ -19,7 +19,7 @@ class UnsubscribeOut(Schema):
     email: str
 
 
-@router.get("/digest/preview", include_in_schema=False)
+@router.get("/digest/preview", include_in_schema=False, auth=None)  # own guard below
 def preview(request, email: str):
     """The digest a subscriber would get this week, as HTML. Local development only."""
     if not (settings.DEBUG or request.user.is_staff):
@@ -31,7 +31,7 @@ def preview(request, email: str):
     return HttpResponse(render_digest(ctx)[2])
 
 
-@router.post("/unsubscribe", response=UnsubscribeOut)
+@router.post("/unsubscribe", response=UnsubscribeOut, auth=None)
 def unsubscribe(request, payload: UnsubscribeIn):
     """Delete the subscriber entirely. One click, no login, as Australia's Spam Act expects."""
     sub = subscriber_from_token(payload.token)

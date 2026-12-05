@@ -7,10 +7,17 @@ import type { components, paths } from "./schema";
  * Types come from backend/openapi.json via `npm run gen:api`.
  * Change a Django schema, regenerate, and TypeScript flags every broken call site.
  */
-export const api = createClient<paths>({
-  // Trailing slashes trimmed: "https://x.app/" + "/api/..." would become "//api/...".
-  baseUrl: (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000").replace(/\/+$/, ""),
-});
+// Trailing slashes trimmed: "https://x.app/" + "/api/..." would become "//api/...".
+export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000").replace(
+  /\/+$/,
+  "",
+);
+
+/**
+ * For the visitor's browser: subscribe, unsubscribe. No key, so it can only reach the routes
+ * that return no Microburbs data. Everything that reads data goes through ./server.ts.
+ */
+export const api = createClient<paths>({ baseUrl: API_URL });
 
 export type Suburb = components["schemas"]["SuburbOut"];
 export type SuburbDetail = components["schemas"]["SuburbDetailOut"];

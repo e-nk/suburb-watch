@@ -1,4 +1,4 @@
-import { api } from "./client";
+import { serverApi as api } from "./server";
 import type { components } from "./schema";
 
 export type Timeline = components["schemas"]["TimelineOut"];

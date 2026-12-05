@@ -1,4 +1,4 @@
-import { api } from "./client";
+import { serverApi as api } from "./server";
 
 export type Suburb = { name: string; state_abbr: string; has_timeline: boolean };
 

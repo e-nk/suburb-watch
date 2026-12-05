@@ -2,6 +2,7 @@
 
 from datetime import date
 
+from django.conf import settings
 from django.db import transaction
 from django.db.models import Exists, OuterRef
 from django.shortcuts import get_object_or_404
@@ -12,12 +13,15 @@ from pydantic import EmailStr, Field
 from .digest import send_welcome
 from .digest_api import router as digest_router
 from .models import Commentary, PipelineRun, Snapshot, Subscriber, Suburb, SuburbSeries
+from .security import FrontendKey
 from .timeline_api import router as timeline_router
 
 api = NinjaAPI(
     title="Suburb Watch API",
     version="0.1.0",
     description="Weekly suburb forecasts, affordability and reviewed commentary.",
+    auth=FrontendKey(),
+    docs_url="/docs" if settings.DEBUG else None,
 )
 api.add_router("", timeline_router)
 api.add_router("", digest_router)
@@ -128,7 +132,12 @@ def suburb_detail(request, name: str, weeks: int = 12):
     return SuburbDetailOut(suburb=suburb, latest=history[0] if history else None, history=history)
 
 
-@api.post("/subscribe", response={201: SubscribeOut, 200: SubscribeOut}, tags=["subscribers"])
+@api.post(
+    "/subscribe",
+    response={201: SubscribeOut, 200: SubscribeOut},
+    tags=["subscribers"],
+    auth=None,  # called from the visitor's browser; returns no Microburbs data
+)
 def subscribe(request, payload: SubscribeIn):
     found = list(Suburb.objects.filter(name__in=payload.suburbs))
     missing = sorted(set(payload.suburbs) - {s.name for s in found})

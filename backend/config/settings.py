@@ -143,6 +143,7 @@ else:
 
 # True only when a real mail service is configured. The console mailer "succeeds" without
 # delivering anything, so the site must not tell anyone to check their inbox.
+FRONTEND_API_KEY = os.environ.get("FRONTEND_API_KEY", "")
 EMAIL_DELIVERS = bool(os.environ.get("RESEND_API_KEY") or os.environ.get("EMAIL_HOST"))
 DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "Suburb Watch <digest@localhost>")
 

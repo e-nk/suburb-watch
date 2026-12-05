@@ -29,3 +29,6 @@ jobs:
       - run: cd backend && uv run python manage.py run_weekly
       - run: cd backend && uv run python manage.py refresh_series
       - run: cd backend && uv run python manage.py send_digest
+      # Microburbs' terms allow 30 days of stored data (clause 6.3). Runs even if a send failed.
+      - if: always()
+        run: cd backend && uv run python manage.py prune_data

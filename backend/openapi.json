@@ -29,6 +29,11 @@
         },
         "tags": [
           "suburbs"
+        ],
+        "security": [
+          {
+            "FrontendKey": []
+          }
         ]
       }
     },
@@ -71,6 +76,11 @@
         },
         "tags": [
           "suburbs"
+        ],
+        "security": [
+          {
+            "FrontendKey": []
+          }
         ]
       }
     },
@@ -135,6 +145,11 @@
         },
         "tags": [
           "ops"
+        ],
+        "security": [
+          {
+            "FrontendKey": []
+          }
         ]
       }
     },
@@ -198,6 +213,11 @@
         "description": "`bought` is a month, YYYY-MM. Omit it to skip the time capsule.",
         "tags": [
           "timeline"
+        ],
+        "security": [
+          {
+            "FrontendKey": []
+          }
         ]
       }
     },
@@ -992,6 +1012,13 @@
         ],
         "title": "UnsubscribeIn",
         "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "FrontendKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Api-Key"
       }
     }
   },

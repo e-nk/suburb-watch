@@ -21,5 +21,5 @@ Week of {{ week_of|date:"j F Y" }}
   {{ s.note_body }}
 {% endif %}  {{ s.url }}
 {% endfor %}
-Data by Microburbs. Forecasts are a range, not a promise. Nothing here is financial advice.
+Data by Microburbs (https://www.microburbs.com.au). Forecasts are a range, not a promise. Nothing here is financial advice.
 Unsubscribe: {{ unsubscribe_url }}
