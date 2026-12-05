@@ -2,6 +2,7 @@ import { io } from "next/cache";
 import Link from "next/link";
 import { Suspense } from "react";
 
+import { DataCredit } from "@/components/data-credit";
 import { LookingTo } from "@/components/looking-to";
 import { PendingRegion } from "@/components/pending";
 import { HomeSkeleton } from "@/components/skeleton";
@@ -135,6 +136,7 @@ async function HomeContent({ searchParams }: Props) {
           view="nominal"
           bought={t.capsule?.bought ?? null}
         />
+        <DataCredit className="mt-3" />
       </section>
 
       {/* One product, every side of a property decision. */}
@@ -181,6 +183,7 @@ async function HomeContent({ searchParams }: Props) {
           </ul>
         </div>
       </section>
+
 
       {/* How it works, and what we won't do. */}
       <section

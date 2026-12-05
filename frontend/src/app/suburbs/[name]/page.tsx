@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { type ReactNode, Suspense } from "react";
 
 import { AffordPanel } from "@/components/afford-panel";
+import { DataCredit } from "@/components/data-credit";
 import { LookingTo } from "@/components/looking-to";
 import { MethodNote } from "@/components/method-note";
 import { PendingRegion } from "@/components/pending";
@@ -198,6 +199,7 @@ async function SuburbContent({ params, searchParams }: Props) {
               : "Median sale price each month. Shaded: periods when rates were rising. Dashed: the next 12 months, forecast low to high."}
           </p>
           <TimelineChart t={t} view={view} bought={t.capsule?.bought ?? null} />
+          <DataCredit className="mt-3" />
         </section>
 
         <Panels order={COPY[audience].order} panels={panels} />

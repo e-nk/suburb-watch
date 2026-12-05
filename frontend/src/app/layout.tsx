@@ -26,6 +26,8 @@ export const metadata: Metadata = {
   description,
   openGraph: { ...OPEN_GRAPH_BASE, description },
   twitter: { card: "summary_large_image" },
+  // Private preview on test data: never indexed (see robots.ts).
+  robots: { index: false, follow: false },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
